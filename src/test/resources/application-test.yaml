@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:proyek_pbo2026_sopanchat;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+
+sopanchat:
+  root:
+    username: admin
+    password: AdminPassword123
+    full-name: Admin Test
+  ai:
+    endpoint: ""
+    api-key: ""
+    model: gpt-4o-mini
+  storage:
+    upload-dir: target/test-uploads

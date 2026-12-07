@@ -1,0 +1,12 @@
+target/
+dist/
+latest-app.zip
+.env
+uploads/
+node_modules/
+.vaadin/
+src/main/frontend/generated/
+*.log
+.idea/
+*.iml
+.DS_Store
