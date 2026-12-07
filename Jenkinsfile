@@ -246,19 +246,7 @@ pipeline {
 
 
 
-                    trivy fs 
-                        --cache-dir .trivy-cache 
-                        --scanners vuln 
-                        --severity HIGH,CRITICAL 
-                        --offline-scan 
-                        --skip-dirs target 
-                        --skip-dirs .mvn 
-                        --skip-dirs node_modules 
-                        --skip-dirs .trivy-cache 
-                        --format sarif 
-                        --output trivy-results.sarif 
-                        --exit-code 1 
-                        .
+                    trivy fs --cache-dir .trivy-cache --scanners vuln --severity HIGH,CRITICAL --offline-scan --skip-dirs target --skip-dirs .mvn --skip-dirs node_modules --skip-dirs .trivy-cache --format sarif --output trivy-results.sarif --exit-code 1 .
 
 
 
@@ -344,10 +332,7 @@ pipeline {
 
 
 
-                        sonar-scanner 
-                            -Dsonar.java.binaries=target/classes 
-                            -Dsonar.java.test.binaries=target/test-classes 
-                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+                        sonar-scanner -Dsonar.java.binaries=target/classes -Dsonar.java.test.binaries=target/test-classes -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
 
 
 
@@ -543,15 +528,11 @@ pipeline {
 
 
 
-                        docker exec cicd-jenkins 
-                            mkdir -p 
-                            "/var/jenkins_home/userContent/applications/${appName}/${buildId}"
+                        docker exec cicd-jenkins mkdir -p "/var/jenkins_home/userContent/applications/${appName}/${buildId}"
 
 
 
-                        docker cp 
-                            latest-app.zip 
-                            "cicd-jenkins:/var/jenkins_home/userContent/applications/${appName}/${buildId}/latest-app.zip"
+                        docker cp latest-app.zip "cicd-jenkins:/var/jenkins_home/userContent/applications/${appName}/${buildId}/latest-app.zip"
 
 
 
@@ -559,9 +540,7 @@ pipeline {
 
 
 
-                        docker exec cicd-jenkins 
-                            ls -lh 
-                            "/var/jenkins_home/userContent/applications/${appName}/${buildId}/latest-app.zip"
+                        docker exec cicd-jenkins ls -lh "/var/jenkins_home/userContent/applications/${appName}/${buildId}/latest-app.zip"
 
                     """
 
@@ -659,10 +638,7 @@ pipeline {
 
 
 
-                            curl -sS --fail-with-body 
-                                -X POST "$URL_REDEPLOY" 
-                                -H "Content-Type: application/json" 
-                                -d "{
+                            curl -sS --fail-with-body -X POST "$URL_REDEPLOY" -H "Content-Type: application/json" -d "{
 
                                     \\"token_access\\": \\"$DEPLOY_TOKEN\\",
 
@@ -744,10 +720,7 @@ pipeline {
 
 
 
-                                curl -sS --fail-with-body 
-                                    -X POST "$URL_PROGRESS" 
-                                    -H "Content-Type: application/json" 
-                                    -d "{
+                                curl -sS --fail-with-body -X POST "$URL_PROGRESS" -H "Content-Type: application/json" -d "{
 
                                         \\"token_access\\": \\"$DEPLOY_TOKEN\\",
 
@@ -805,7 +778,7 @@ pipeline {
 
                             echo "=========================================="
 
-                            echo "       âœ… DEPLOYMENT SUCCESS"
+                            echo "       ✅ DEPLOYMENT SUCCESS"
 
                             echo "=========================================="
 
@@ -825,7 +798,7 @@ pipeline {
 
                             echo "=========================================="
 
-                            echo "       âŒ DEPLOYMENT FAILED"
+                            echo "       ❌ DEPLOYMENT FAILED"
 
                             echo "=========================================="
 
@@ -913,15 +886,15 @@ pipeline {
 
             echo "=========================================="
 
-            echo "       âœ… PIPELINE SUCCESS"
+            echo "       ✅ PIPELINE SUCCESS"
 
             echo "=========================================="
 
             echo "Result: ${currentBuild.currentResult}"
 
-            echo "ðŸ“¦ Artifact: ${env.ARTIFACT_URL ?: '(not published)'}"
+            echo "📦 Artifact: ${env.ARTIFACT_URL ?: '(not published)'}"
 
-            echo "ðŸš€ Aplikasi Spring Boot berhasil dideploy."
+            echo "🚀 Aplikasi Spring Boot berhasil dideploy."
 
         }
 
@@ -931,7 +904,7 @@ pipeline {
 
             echo "=========================================="
 
-            echo "       âŒ PIPELINE FAILED"
+            echo "       ❌ PIPELINE FAILED"
 
             echo "=========================================="
 
@@ -947,7 +920,7 @@ pipeline {
 
             echo "=========================================="
 
-            echo "       âš ï¸ PIPELINE UNSTABLE"
+            echo "       ⚠️ PIPELINE UNSTABLE"
 
             echo "=========================================="
 
