@@ -186,4 +186,4 @@ class UseCaseTest {
         pengajuanUseCase.delete(p3.getId(), u.getId());
         assertTrue(pengajuanUseCase.listByUser(u.getId(), "", null, true).isEmpty());
     }
-}   
+}

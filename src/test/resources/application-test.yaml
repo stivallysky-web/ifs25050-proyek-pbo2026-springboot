@@ -1,18 +1,30 @@
+server:
+  port: ${APP_PORT:8080}
+
 spring:
+  application:
+    name: ifs25050-proyek-pbo2026-springboot-sopanchat
   datasource:
-    url: jdbc:h2:mem:proyek_pbo2026_sopanchat;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
-    username: sa
-    password: ""
-    driver-class-name: org.h2.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:${DB_NAME:proyek_pbo2026_sopanchat}}
+    username: ${DB_USERNAME:${DB_USER:postgres}}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+vaadin:
+  launch-browser: false
 
 sopanchat:
   root:
-    username: admin
-    password: AdminPassword123
-    full-name: Admin Test
+    username: ${ROOT_USERNAME:admin}
+    password: ${ROOT_PASSWORD:AdminSopanChat2026!}
+    full-name: ${ROOT_FULL_NAME:Administrator SopanChat IT Del}
   ai:
-    endpoint: ""
-    api-key: ""
-    model: gpt-4o-mini
+    endpoint: ${OPENAI_ENDPOINT:}
+    api-key: ${OPENAI_KEY:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
   storage:
-    upload-dir: target/test-uploads
+    upload-dir: ${UPLOAD_DIR:uploads}
