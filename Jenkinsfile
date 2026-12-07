@@ -124,9 +124,7 @@ pipeline {
 
                     echo "=== Maven Clean Verify (Jacoco 100%) ==="
 
-                    ./mvnw -B clean verify -Pproduction \
-
-                        -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
+                    ./mvnw -B clean verify -Pproduction -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
 
 
 
@@ -834,7 +832,7 @@ pipeline {
 
                             echo "=========================================="
 
-                            echo "       ✅ DEPLOYMENT SUCCESS"
+                            echo "       âœ… DEPLOYMENT SUCCESS"
 
                             echo "=========================================="
 
@@ -854,7 +852,7 @@ pipeline {
 
                             echo "=========================================="
 
-                            echo "       ❌ DEPLOYMENT FAILED"
+                            echo "       âŒ DEPLOYMENT FAILED"
 
                             echo "=========================================="
 
@@ -942,15 +940,15 @@ pipeline {
 
             echo "=========================================="
 
-            echo "       ✅ PIPELINE SUCCESS"
+            echo "       âœ… PIPELINE SUCCESS"
 
             echo "=========================================="
 
             echo "Result: ${currentBuild.currentResult}"
 
-            echo "📦 Artifact: ${env.ARTIFACT_URL ?: '(not published)'}"
+            echo "ðŸ“¦ Artifact: ${env.ARTIFACT_URL ?: '(not published)'}"
 
-            echo "🚀 Aplikasi Spring Boot berhasil dideploy."
+            echo "ðŸš€ Aplikasi Spring Boot berhasil dideploy."
 
         }
 
@@ -960,7 +958,7 @@ pipeline {
 
             echo "=========================================="
 
-            echo "       ❌ PIPELINE FAILED"
+            echo "       âŒ PIPELINE FAILED"
 
             echo "=========================================="
 
@@ -976,7 +974,7 @@ pipeline {
 
             echo "=========================================="
 
-            echo "       ⚠️ PIPELINE UNSTABLE"
+            echo "       âš ï¸ PIPELINE UNSTABLE"
 
             echo "=========================================="
 
