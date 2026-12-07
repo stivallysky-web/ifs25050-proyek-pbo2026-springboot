@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,6 +18,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@TestPropertySource(properties = {
+        "spring.datasource.url=jdbc:h2:mem:proyek_pbo2026_sopanchat;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "sopanchat.ai.endpoint=",
+        "sopanchat.ai.api-key="
+})
 class AppTest {
 
     @Autowired
@@ -38,8 +47,15 @@ class AppTest {
         // Second run hits non-empty listByUser branch
         seedDataRunner.run(null);
 
-        // Cover App.main with random web port
-        App.main(new String[]{"--spring.profiles.active=test", "--server.port=0"});
+        // Cover App.main with H2 in-memory DB and random web port
+        App.main(new String[]{
+                "--spring.profiles.active=test",
+                "--server.port=0",
+                "--spring.datasource.url=jdbc:h2:mem:proyek_pbo2026_sopanchat;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+                "--spring.datasource.username=sa",
+                "--spring.datasource.password=",
+                "--spring.datasource.driver-class-name=org.h2.Driver"
+        });
     }
 
     @Test
