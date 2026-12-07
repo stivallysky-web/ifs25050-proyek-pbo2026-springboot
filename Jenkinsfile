@@ -246,30 +246,18 @@ pipeline {
 
 
 
-                    trivy fs \
-
-                        --cache-dir .trivy-cache \
-
-                        --scanners vuln \
-
-                        --severity HIGH,CRITICAL \
-
-                        --offline-scan \
-
-                        --skip-dirs target \
-
-                        --skip-dirs .mvn \
-
-                        --skip-dirs node_modules \
-
-                        --skip-dirs .trivy-cache \
-
-                        --format sarif \
-
-                        --output trivy-results.sarif \
-
-                        --exit-code 1 \
-
+                    trivy fs 
+                        --cache-dir .trivy-cache 
+                        --scanners vuln 
+                        --severity HIGH,CRITICAL 
+                        --offline-scan 
+                        --skip-dirs target 
+                        --skip-dirs .mvn 
+                        --skip-dirs node_modules 
+                        --skip-dirs .trivy-cache 
+                        --format sarif 
+                        --output trivy-results.sarif 
+                        --exit-code 1 
                         .
 
 
@@ -356,12 +344,9 @@ pipeline {
 
 
 
-                        sonar-scanner \
-
-                            -Dsonar.java.binaries=target/classes \
-
-                            -Dsonar.java.test.binaries=target/test-classes \
-
+                        sonar-scanner 
+                            -Dsonar.java.binaries=target/classes 
+                            -Dsonar.java.test.binaries=target/test-classes 
                             -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
 
 
@@ -558,18 +543,14 @@ pipeline {
 
 
 
-                        docker exec cicd-jenkins \\
-
-                            mkdir -p \\
-
+                        docker exec cicd-jenkins 
+                            mkdir -p 
                             "/var/jenkins_home/userContent/applications/${appName}/${buildId}"
 
 
 
-                        docker cp \\
-
-                            latest-app.zip \\
-
+                        docker cp 
+                            latest-app.zip 
                             "cicd-jenkins:/var/jenkins_home/userContent/applications/${appName}/${buildId}/latest-app.zip"
 
 
@@ -578,10 +559,8 @@ pipeline {
 
 
 
-                        docker exec cicd-jenkins \\
-
-                            ls -lh \\
-
+                        docker exec cicd-jenkins 
+                            ls -lh 
                             "/var/jenkins_home/userContent/applications/${appName}/${buildId}/latest-app.zip"
 
                     """
@@ -680,12 +659,9 @@ pipeline {
 
 
 
-                            curl -sS --fail-with-body \
-
-                                -X POST "$URL_REDEPLOY" \
-
-                                -H "Content-Type: application/json" \
-
+                            curl -sS --fail-with-body 
+                                -X POST "$URL_REDEPLOY" 
+                                -H "Content-Type: application/json" 
                                 -d "{
 
                                     \\"token_access\\": \\"$DEPLOY_TOKEN\\",
@@ -768,12 +744,9 @@ pipeline {
 
 
 
-                                curl -sS --fail-with-body \
-
-                                    -X POST "$URL_PROGRESS" \
-
-                                    -H "Content-Type: application/json" \
-
+                                curl -sS --fail-with-body 
+                                    -X POST "$URL_PROGRESS" 
+                                    -H "Content-Type: application/json" 
                                     -d "{
 
                                         \\"token_access\\": \\"$DEPLOY_TOKEN\\",
