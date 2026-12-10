@@ -7,6 +7,8 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 
 public class ImagePreviewDialog extends Dialog {
+    private static final String STYLE_CURSOR = "cursor";
+    private static final String CURSOR_ZOOM_IN = "zoom-in";
     private boolean zoomed = false;
 
     public ImagePreviewDialog(String imageUrl, String altText) {
@@ -20,7 +22,7 @@ public class ImagePreviewDialog extends Dialog {
                 .set("max-height", "65vh")
                 .set("transition", "transform 0.2s ease")
                 .set("transform-origin", "center center")
-                .set("cursor", "zoom-in");
+                .set(STYLE_CURSOR, CURSOR_ZOOM_IN);
 
         Div container = new Div(image);
         container.getStyle()
@@ -32,10 +34,10 @@ public class ImagePreviewDialog extends Dialog {
         zoomBtn.addClickListener(e -> {
             zoomed = !zoomed;
             if (zoomed) {
-                image.getStyle().set("transform", "scale(1.8)").set("cursor", "zoom-out");
+                image.getStyle().set("transform", "scale(1.8)").set(STYLE_CURSOR, "zoom-out");
                 zoomBtn.setText("Reset 1.0x");
             } else {
-                image.getStyle().set("transform", "scale(1.0)").set("cursor", "zoom-in");
+                image.getStyle().set("transform", "scale(1.0)").set(STYLE_CURSOR, CURSOR_ZOOM_IN);
                 zoomBtn.setText("Zoom 1.8x");
             }
         });

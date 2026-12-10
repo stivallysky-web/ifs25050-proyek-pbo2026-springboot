@@ -17,6 +17,10 @@ import java.util.List;
 import java.util.Optional;
 
 public class JdbcUserRepository implements IUserRepository {
+    private static final String SELECT_COLUMNS =
+            "SELECT id, username, password_hash, full_name, role, tipe_mahasiswa, "
+            + "prodi, kelas, nama_asrama, nomor_kamar, nama_kontak_asrama, nama_dosen_wali, photo_path, created_at FROM users ";
+
     private final DataSource dataSource;
 
     public JdbcUserRepository(DataSource dataSource) {
@@ -89,7 +93,7 @@ public class JdbcUserRepository implements IUserRepository {
 
     @Override
     public Optional<User> findById(Integer id) {
-        String sql = "SELECT * FROM users WHERE id = ?";
+        String sql = SELECT_COLUMNS + "WHERE id = ?";
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -103,7 +107,7 @@ public class JdbcUserRepository implements IUserRepository {
 
     @Override
     public Optional<User> findByUsername(String username) {
-        String sql = "SELECT * FROM users WHERE username = ?";
+        String sql = SELECT_COLUMNS + "WHERE username = ?";
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
@@ -117,7 +121,7 @@ public class JdbcUserRepository implements IUserRepository {
 
     @Override
     public List<User> findAll() {
-        String sql = "SELECT * FROM users ORDER BY id ASC";
+        String sql = SELECT_COLUMNS + "ORDER BY id ASC";
         List<User> list = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);

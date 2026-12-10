@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 public class OpenAiSopanChatAiService implements ISopanChatAiService {
+    private static final String KEY_CONTENT = "content";
     private static final String SYSTEM_PROMPT =
             "Anda asisten penyusun draf pesan WhatsApp perizinan formal mahasiswa Institut Teknologi Del (CIS IT Del). "
             + "Kembalikan HANYA JSON array tanpa teks tambahan atau markdown fence: "
@@ -76,15 +77,15 @@ public class OpenAiSopanChatAiService implements ISopanChatAiService {
         payload.put("model", model);
         payload.put("temperature", 0.2);
         payload.put("messages", List.of(
-                Map.of("role", "system", "content", SYSTEM_PROMPT),
-                Map.of("role", "user", "content", userContent)
+                Map.of("role", "system", KEY_CONTENT, SYSTEM_PROMPT),
+                Map.of("role", "user", KEY_CONTENT, userContent)
         ));
         return objectMapper.writeValueAsString(payload);
     }
 
     private List<GeneratedDraft> parseResponse(String responseBody) throws IOException {
         JsonNode root = objectMapper.readTree(responseBody);
-        String content = root.path("choices").path(0).path("message").path("content").asText("");
+        String content = root.path("choices").path(0).path("message").path(KEY_CONTENT).asText("");
         String cleaned = stripMarkdownFence(content);
         JsonNode array = objectMapper.readTree(cleaned);
         if (!array.isArray()) {

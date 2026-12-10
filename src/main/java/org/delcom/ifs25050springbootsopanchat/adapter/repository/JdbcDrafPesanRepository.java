@@ -15,6 +15,9 @@ import java.util.List;
 import java.util.Optional;
 
 public class JdbcDrafPesanRepository implements IDrafPesanRepository {
+    private static final String SELECT_COLUMNS =
+            "SELECT id, pengajuan_izin_id, user_id, tujuan_penerima, isi_pesan, sumber_generator, created_at FROM draf_pesan_wa ";
+
     private final DataSource dataSource;
 
     public JdbcDrafPesanRepository(DataSource dataSource) {
@@ -69,7 +72,7 @@ public class JdbcDrafPesanRepository implements IDrafPesanRepository {
 
     @Override
     public Optional<DrafPesanWA> findById(Integer id) {
-        String sql = "SELECT * FROM draf_pesan_wa WHERE id = ?";
+        String sql = SELECT_COLUMNS + "WHERE id = ?";
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -83,17 +86,17 @@ public class JdbcDrafPesanRepository implements IDrafPesanRepository {
 
     @Override
     public List<DrafPesanWA> findAll() {
-        return queryList("SELECT * FROM draf_pesan_wa ORDER BY created_at DESC", null);
+        return queryList(SELECT_COLUMNS + "ORDER BY created_at DESC", null);
     }
 
     @Override
     public List<DrafPesanWA> findByPengajuanIzinId(Integer pengajuanIzinId) {
-        return queryList("SELECT * FROM draf_pesan_wa WHERE pengajuan_izin_id = ? ORDER BY created_at DESC", pengajuanIzinId);
+        return queryList(SELECT_COLUMNS + "WHERE pengajuan_izin_id = ? ORDER BY created_at DESC", pengajuanIzinId);
     }
 
     @Override
     public List<DrafPesanWA> findByUserId(Integer userId) {
-        return queryList("SELECT * FROM draf_pesan_wa WHERE user_id = ? ORDER BY created_at DESC", userId);
+        return queryList(SELECT_COLUMNS + "WHERE user_id = ? ORDER BY created_at DESC", userId);
     }
 
     @Override
