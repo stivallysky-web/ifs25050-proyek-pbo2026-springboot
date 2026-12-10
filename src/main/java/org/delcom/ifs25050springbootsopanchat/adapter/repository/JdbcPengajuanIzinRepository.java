@@ -18,10 +18,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class JdbcPengajuanIzinRepository implements IPengajuanIzinRepository {
-    private static final String SELECT_COLUMNS =
-            "SELECT id, user_id, jenis_izin, keperluan, detail_spesifik, mata_kuliah_terdampak, "
-            + "tanggal_mulai, tanggal_selesai, ada_surat_klinik, status, proof_path, created_at, updated_at FROM pengajuan_izin ";
-
     private final DataSource dataSource;
 
     public JdbcPengajuanIzinRepository(DataSource dataSource) {
@@ -92,7 +88,7 @@ public class JdbcPengajuanIzinRepository implements IPengajuanIzinRepository {
 
     @Override
     public Optional<PengajuanIzin> findById(Integer id) {
-        String sql = SELECT_COLUMNS + "WHERE id = ?";
+        String sql = "SELECT * FROM pengajuan_izin WHERE id = ?";
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -106,7 +102,7 @@ public class JdbcPengajuanIzinRepository implements IPengajuanIzinRepository {
 
     @Override
     public List<PengajuanIzin> findByUserId(Integer userId) {
-        String sql = SELECT_COLUMNS + "WHERE user_id = ? ORDER BY created_at DESC";
+        String sql = "SELECT * FROM pengajuan_izin WHERE user_id = ? ORDER BY created_at DESC";
         List<PengajuanIzin> list = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -124,7 +120,7 @@ public class JdbcPengajuanIzinRepository implements IPengajuanIzinRepository {
 
     @Override
     public List<PengajuanIzin> findAll() {
-        String sql = SELECT_COLUMNS + "ORDER BY created_at DESC";
+        String sql = "SELECT * FROM pengajuan_izin ORDER BY created_at DESC";
         List<PengajuanIzin> list = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);

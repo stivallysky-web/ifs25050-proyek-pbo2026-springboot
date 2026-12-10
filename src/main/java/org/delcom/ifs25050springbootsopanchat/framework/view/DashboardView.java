@@ -48,9 +48,6 @@ import java.util.concurrent.atomic.AtomicReference;
 @Route(value = "", layout = MainLayout.class)
 @PageTitle("Dashboard Perizinan | SopanChat IT Del")
 public class DashboardView extends VerticalLayout implements BeforeEnterObserver {
-    private static final String STYLE_BORDER_RADIUS = "border-radius";
-    private static final String LABEL_HAPUS = "Hapus";
-
     private final AuthSession authSession;
     private final PengajuanIzinUseCase pengajuanUseCase;
     private final DrafPesanUseCase drafUseCase;
@@ -133,7 +130,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             Image thumb = new Image(i.getProofPath(), "Bukti");
             thumb.setWidth("42px");
             thumb.setHeight("42px");
-            thumb.getStyle().set("object-fit", "cover").set(STYLE_BORDER_RADIUS, "6px").set("cursor", "pointer");
+            thumb.getStyle().set("object-fit", "cover").set("border-radius", "6px").set("cursor", "pointer");
             thumb.addClickListener(e -> new ImagePreviewDialog(i.getProofPath(), "Bukti Pengajuan").open());
             return thumb;
         }).setHeader("Bukti").setAutoWidth(true);
@@ -148,7 +145,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             Button editBtn = new Button("Edit", e -> openFormDialog(i));
             editBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
 
-            Button delBtn = new Button(LABEL_HAPUS, e -> confirmDelete(i));
+            Button delBtn = new Button("Hapus", e -> confirmDelete(i));
             delBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
 
             return new HorizontalLayout(aiBtn, draftsBtn, editBtn, delBtn);
@@ -180,7 +177,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         card.getStyle()
                 .set("flex", "1")
                 .set("padding", "16px")
-                .set(STYLE_BORDER_RADIUS, "10px")
+                .set("border-radius", "10px")
                 .set("background", "#f8fafc")
                 .set("border", "1px solid #cbd5e1")
                 .set("border-top", "4px solid " + accentColor);
@@ -201,76 +198,38 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         ComboBox<JenisIzin> jenisField = new ComboBox<>("Jenis Izin");
         jenisField.setItems(JenisIzin.values());
         jenisField.setItemLabelGenerator(JenisIzin::getLabel);
+        jenisField.setValue(existing != null ? existing.getJenisIzin() : JenisIzin.KELUAR);
         jenisField.setWidthFull();
 
         TextArea keperluanField = new TextArea("Keperluan / Keluhan");
         keperluanField.setWidthFull();
+        if (existing != null) keperluanField.setValue(existing.getKeperluan());
 
         TextField detailField = new TextField("Detail Lokasi / Tujuan / Ruangan / Nomor Surat");
         detailField.setWidthFull();
+        if (existing != null && existing.getDetailSpesifik() != null) detailField.setValue(existing.getDetailSpesifik());
 
         TextField matkulField = new TextField("Mata Kuliah Terdampak (opsional)");
         matkulField.setWidthFull();
+        if (existing != null && existing.getMataKuliahTerdampak() != null) matkulField.setValue(existing.getMataKuliahTerdampak());
 
         DateTimePicker mulaiField = new DateTimePicker("Tanggal & Jam Mulai");
         mulaiField.setWidthFull();
+        if (existing != null) mulaiField.setValue(existing.getTanggalMulai());
 
         DateTimePicker selesaiField = new DateTimePicker("Tanggal & Jam Selesai");
         selesaiField.setWidthFull();
+        if (existing != null) selesaiField.setValue(existing.getTanggalSelesai());
 
         Checkbox suratKlinik = new Checkbox("Melampirkan Surat Keterangan Sakit Klinik Del");
+        if (existing != null) suratKlinik.setValue(existing.isAdaSuratKlinik());
 
         ComboBox<StatusIzin> statusField = new ComboBox<>("Status");
         statusField.setItems(StatusIzin.values());
+        statusField.setValue(existing != null ? existing.getStatus() : StatusIzin.DRAFT);
         statusField.setWidthFull();
 
-        populateFormFields(existing, jenisField, keperluanField, detailField, matkulField,
-                mulaiField, selesaiField, suratKlinik, statusField);
-
         AtomicReference<String> uploadedPath = new AtomicReference<>(existing != null ? existing.getProofPath() : null);
-        Upload upload = createProofUpload(uploadedPath);
-
-        Button saveBtn = new Button("Simpan", e -> handleSavePengajuan(
-                dialog, existing, user, jenisField, keperluanField, detailField, matkulField,
-                mulaiField, selesaiField, suratKlinik, statusField, uploadedPath.get()));
-        saveBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-
-        VerticalLayout form = new VerticalLayout(jenisField, keperluanField, detailField, matkulField,
-                mulaiField, selesaiField, suratKlinik, statusField, upload);
-        dialog.add(form);
-        dialog.getFooter().add(new Button("Batal", e -> dialog.close()), saveBtn);
-        dialog.open();
-    }
-
-    private void populateFormFields(PengajuanIzin existing,
-                                    ComboBox<JenisIzin> jenisField,
-                                    TextArea keperluanField,
-                                    TextField detailField,
-                                    TextField matkulField,
-                                    DateTimePicker mulaiField,
-                                    DateTimePicker selesaiField,
-                                    Checkbox suratKlinik,
-                                    ComboBox<StatusIzin> statusField) {
-        if (existing == null) {
-            jenisField.setValue(JenisIzin.KELUAR);
-            statusField.setValue(StatusIzin.DRAFT);
-            return;
-        }
-        jenisField.setValue(existing.getJenisIzin());
-        keperluanField.setValue(existing.getKeperluan());
-        if (existing.getDetailSpesifik() != null) {
-            detailField.setValue(existing.getDetailSpesifik());
-        }
-        if (existing.getMataKuliahTerdampak() != null) {
-            matkulField.setValue(existing.getMataKuliahTerdampak());
-        }
-        mulaiField.setValue(existing.getTanggalMulai());
-        selesaiField.setValue(existing.getTanggalSelesai());
-        suratKlinik.setValue(existing.isAdaSuratKlinik());
-        statusField.setValue(existing.getStatus());
-    }
-
-    private Upload createProofUpload(AtomicReference<String> uploadedPath) {
         Upload upload = new Upload(UploadHandler.inMemory((metadata, data) -> {
             try {
                 String path = fileStorage.store(metadata.fileName(), new ByteArrayInputStream(data), data.length);
@@ -281,36 +240,31 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             }
         }));
         upload.setAcceptedFileTypes("image/png", "image/jpeg", "image/webp", "application/pdf");
-        return upload;
-    }
 
-    private void handleSavePengajuan(Dialog dialog,
-                                     PengajuanIzin existing,
-                                     User user,
-                                     ComboBox<JenisIzin> jenisField,
-                                     TextArea keperluanField,
-                                     TextField detailField,
-                                     TextField matkulField,
-                                     DateTimePicker mulaiField,
-                                     DateTimePicker selesaiField,
-                                     Checkbox suratKlinik,
-                                     ComboBox<StatusIzin> statusField,
-                                     String proofPath) {
-        try {
-            if (existing == null) {
-                pengajuanUseCase.create(user.getId(), jenisField.getValue(), keperluanField.getValue(),
-                        detailField.getValue(), matkulField.getValue(), mulaiField.getValue(),
-                        selesaiField.getValue(), suratKlinik.getValue(), statusField.getValue(), proofPath);
-            } else {
-                pengajuanUseCase.update(existing.getId(), user.getId(), jenisField.getValue(), keperluanField.getValue(),
-                        detailField.getValue(), matkulField.getValue(), mulaiField.getValue(),
-                        selesaiField.getValue(), suratKlinik.getValue(), statusField.getValue(), proofPath);
+        Button saveBtn = new Button("Simpan", e -> {
+            try {
+                if (existing == null) {
+                    pengajuanUseCase.create(user.getId(), jenisField.getValue(), keperluanField.getValue(),
+                            detailField.getValue(), matkulField.getValue(), mulaiField.getValue(),
+                            selesaiField.getValue(), suratKlinik.getValue(), statusField.getValue(), uploadedPath.get());
+                } else {
+                    pengajuanUseCase.update(existing.getId(), user.getId(), jenisField.getValue(), keperluanField.getValue(),
+                            detailField.getValue(), matkulField.getValue(), mulaiField.getValue(),
+                            selesaiField.getValue(), suratKlinik.getValue(), statusField.getValue(), uploadedPath.get());
+                }
+                dialog.close();
+                refreshData();
+            } catch (DomainException ex) {
+                Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
             }
-            dialog.close();
-            refreshData();
-        } catch (DomainException ex) {
-            Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
-        }
+        });
+        saveBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        VerticalLayout form = new VerticalLayout(jenisField, keperluanField, detailField, matkulField,
+                mulaiField, selesaiField, suratKlinik, statusField, upload);
+        dialog.add(form);
+        dialog.getFooter().add(new Button("Batal", e -> dialog.close()), saveBtn);
+        dialog.open();
     }
 
     private void openAiDialog(PengajuanIzin pengajuan) {
@@ -364,8 +318,8 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                         applyBtn.setEnabled(!drafts.isEmpty());
                         for (GeneratedDraft d : drafts) {
                             VerticalLayout item = new VerticalLayout();
-                            item.getStyle().set("border", "1px solid #cbd5e1").set(STYLE_BORDER_RADIUS, "8px").set("padding", "12px");
-                            item.add(new H3(d.tujuanPenerima() + " - " + d.subjek()));
+                            item.getStyle().set("border", "1px solid #cbd5e1").set("border-radius", "8px").set("padding", "12px");
+                            item.add(new H3(d.tujuanPenerima() + " — " + d.subjek()));
                             TextArea area = new TextArea("Pratinjau Isi Pesan");
                             area.setWidthFull();
                             area.setValue(d.isiPesan());
@@ -405,7 +359,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                 Anchor waLink = new Anchor(PengajuanPresenter.buildWhatsAppUrl(draf.formatSiapSalin()), "Buka WhatsApp");
                 waLink.setTarget("_blank");
 
-                Button delBtn = new Button(LABEL_HAPUS, e -> {
+                Button delBtn = new Button("Hapus", e -> {
                     drafUseCase.deleteDraf(draf.getId(), user.getId());
                     dialog.close();
                     refreshData();
@@ -426,7 +380,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         confirm.add(new Paragraph("Hapus pengajuan \"" + pengajuan.getKeperluan() + "\" beserta seluruh draf WA terkait?"));
 
         Button cancelBtn = new Button("Batal", e -> confirm.close());
-        Button deleteBtn = new Button(LABEL_HAPUS, e -> {
+        Button deleteBtn = new Button("Hapus", e -> {
             pengajuanUseCase.delete(pengajuan.getId(), user.getId());
             confirm.close();
             refreshData();
