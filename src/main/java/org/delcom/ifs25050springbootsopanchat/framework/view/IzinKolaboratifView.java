@@ -50,6 +50,7 @@ public class IzinKolaboratifView extends AbstractIzinView {
         TextArea rincian = new TextArea("Keperluan & Rincian Kegiatan *");
         rincian.setPlaceholder("Contoh: Diskusi kelompok proyek PBO kelas 12IF2 di luar jam perkuliahan.");
         rincian.setWidthFull();
+        attachLiveCounter(rincian, 500, "Diskusi dan pengerjaan proyek PBO kelompok di luar jam perkuliahan.");
 
         ProgressBar loading = new ProgressBar();
         loading.setIndeterminate(true);

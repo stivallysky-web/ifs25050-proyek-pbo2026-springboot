@@ -3,14 +3,18 @@ package org.delcom.ifs25050springbootsopanchat.framework.view;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import org.delcom.ifs25050springbootsopanchat.domain.entity.DrafPesanWA;
@@ -41,6 +45,7 @@ public abstract class AbstractIzinView extends VerticalLayout implements BeforeE
         setWidthFull();
         setPadding(true);
         setSpacing(true);
+        addClassName("sc-page-enter");
         getElement().setAttribute("role", "main");
         getStyle().set("max-width", "1140px").set("margin", "0 auto");
     }
@@ -56,6 +61,22 @@ public abstract class AbstractIzinView extends VerticalLayout implements BeforeE
     }
 
     protected abstract void buildView(User user);
+
+    protected void attachLiveCounter(TextArea area, int maxLen, String sampleText) {
+        area.setMaxLength(maxLen);
+        area.setValueChangeMode(ValueChangeMode.EAGER);
+        area.setHelperText("0 / " + maxLen + " karakter");
+        area.addValueChangeListener(e -> {
+            int len = e.getValue() != null ? e.getValue().length() : 0;
+            area.setHelperText(len + " / " + maxLen + " karakter");
+        });
+        if (sampleText != null && !sampleText.isBlank()) {
+            Button fillBtn = new Button("Gunakan contoh kalimat", VaadinIcon.MAGIC.create(), e -> area.setValue(sampleText));
+            fillBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_SMALL);
+            fillBtn.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.78rem");
+            area.setSuffixComponent(fillBtn);
+        }
+    }
 
     protected HorizontalLayout buildPageHeader(String title, String subtitle, String pillText, String pillBg, String pillFg) {
         H2 h2 = new H2(title);
@@ -108,6 +129,7 @@ public abstract class AbstractIzinView extends VerticalLayout implements BeforeE
                     mulai, selesai, adaSuratKlinik, StatusIzin.DIAJUKAN, proofPath);
 
             triggerBtn.setEnabled(false);
+            triggerBtn.addClassName("sc-btn-action");
             loading.setVisible(true);
             resultBox.removeAll();
 

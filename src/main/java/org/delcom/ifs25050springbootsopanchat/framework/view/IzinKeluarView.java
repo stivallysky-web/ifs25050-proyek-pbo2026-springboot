@@ -42,6 +42,7 @@ public class IzinKeluarView extends AbstractIzinView {
         TextArea keperluan = new TextArea("Keperluan IK *");
         keperluan.setPlaceholder("Contoh: Memperbaiki laptop/HP di Balige atau membeli kebutuhan perkuliahan.");
         keperluan.setWidthFull();
+        attachLiveCounter(keperluan, 500, "Membeli perlengkapan praktikum dan kebutuhan kuliah di Balige.");
 
         TextField matkul = new TextField("Mata Kuliah & Dosen Terdampak (jika ada)");
         matkul.setPlaceholder("Contoh: Jaringan Komputer (10S2001) - Bapak/Ibu Dosen");

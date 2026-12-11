@@ -38,6 +38,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         setWidthFull();
         setPadding(true);
         setSpacing(true);
+        addClassName("sc-page-enter");
         getElement().setAttribute("role", "main");
         getStyle().set("max-width", "1240px").set("margin", "0 auto");
     }
@@ -79,6 +80,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         sub.getStyle().set("margin", "0 0 14px 0").set("opacity", "0.92").set(UiHelper.CSS_FONT_SIZE, "0.9rem");
 
         Button createBtn = new Button("+ Buat izin baru", e -> UI.getCurrent().navigate("izin/keluar"));
+        createBtn.addClassName("sc-btn-action");
         createBtn.getStyle()
                 .set(UiHelper.CSS_BG, UiHelper.COLOR_WHITE)
                 .set(UiHelper.CSS_COLOR, "#0b4f78")
@@ -86,6 +88,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                 .set(UiHelper.CSS_RADIUS, "8px");
 
         Button historyBtn = new Button("Lihat riwayat", VaadinIcon.CLOCK.create(), e -> UI.getCurrent().navigate("riwayat"));
+        historyBtn.addClassName("sc-btn-action");
         historyBtn.getStyle()
                 .set(UiHelper.CSS_BG, "rgba(255,255,255,0.16)")
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
@@ -103,10 +106,12 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         statusDesc.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.78rem").set("opacity", "0.85");
 
         VerticalLayout aiCard = new VerticalLayout(statusTitle, statusMain, statusDesc);
-        aiCard.setWidth("240px");
+        aiCard.setWidth("245px");
         aiCard.setSpacing(false);
         aiCard.getStyle()
-                .set(UiHelper.CSS_BG, "rgba(255,255,255,0.12)")
+                .set(UiHelper.CSS_BG, "rgba(255,255,255,0.13)")
+                .set("backdrop-filter", "blur(8px)")
+                .set(UiHelper.CSS_BORDER, "1px solid rgba(255,255,255,0.18)")
                 .set(UiHelper.CSS_RADIUS, "12px")
                 .set(UiHelper.CSS_PADDING, "14px 16px");
 
@@ -119,6 +124,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
                 .set(UiHelper.CSS_RADIUS, "16px")
                 .set(UiHelper.CSS_PADDING, "26px 28px")
+                .set("box-shadow", "0 10px 25px rgba(11, 60, 93, 0.18)")
                 .set("flex-wrap", "wrap");
         return banner;
     }
@@ -153,6 +159,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         inner.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
 
         Div card = new Div(inner);
+        card.addClassName("sc-card");
         card.getStyle()
                 .set("flex", "1 1 160px")
                 .set(UiHelper.CSS_BG, UiHelper.COLOR_WHITE)
@@ -165,7 +172,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
     private VerticalLayout buildCategorySection(long sakit, long keluar, long bermalam, long kolab, long ruangan) {
         Span title = new Span("PILIH JENIS PERIZINAN CIS IT DEL");
         title.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.82rem").set(UiHelper.CSS_FONT_WEIGHT, "700").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
-        Span sub = new Span("Setiap formulir otomatis menyusun draf WhatsApp sesuai hierarki penerima.");
+        Span sub = new Span("Klik salah satu kartu kategori di bawah untuk membuka formulir interaktif dan menyusun draf WhatsApp.");
         sub.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
 
         FlexLayout grid = new FlexLayout(
@@ -211,6 +218,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
 
         VerticalLayout card = UiHelper.createCard();
         card.setWidth(null);
+        card.addClassName("sc-interactive-card");
         card.getStyle().set("flex", "1 1 320px").set(UiHelper.CSS_CURSOR, "pointer");
         card.add(top, heading, p, linkBtn);
         card.addClickListener(e -> UI.getCurrent().navigate(route));
@@ -220,9 +228,10 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
     private VerticalLayout buildTipsCard() {
         VerticalLayout card = new VerticalLayout();
         card.setSpacing(false);
+        card.addClassName("sc-card");
         card.getStyle()
                 .set("flex", "1 1 320px")
-                .set(UiHelper.CSS_BG, "#0f172a")
+                .set(UiHelper.CSS_BG, "linear-gradient(145deg, #0f172a, #1e293b)")
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
                 .set(UiHelper.CSS_RADIUS, "14px")
                 .set(UiHelper.CSS_PADDING, "22px");
@@ -268,7 +277,11 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                 row.setWidthFull();
                 row.expand(keperluan);
                 row.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
-                row.getStyle().set(UiHelper.CSS_PADDING, "8px 0").set("border-bottom", "1px solid #f1f5f9");
+                row.getStyle()
+                        .set(UiHelper.CSS_PADDING, "8px 6px")
+                        .set("border-bottom", "1px solid #f1f5f9")
+                        .set(UiHelper.CSS_CURSOR, "pointer");
+                row.addClickListener(e -> UI.getCurrent().navigate("riwayat"));
                 list.add(row);
             });
         }

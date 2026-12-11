@@ -46,6 +46,7 @@ public class IzinBermalamView extends AbstractIzinView {
         TextArea keperluan = new TextArea("Keperluan IB *");
         keperluan.setPlaceholder("Contoh: Acara keluarga di akhir pekan / mengurus administrasi pribadi.");
         keperluan.setWidthFull();
+        attachLiveCounter(keperluan, 500, "Menghadiri acara keluarga di akhir pekan di rumah orang tua.");
 
         ProgressBar loading = new ProgressBar();
         loading.setIndeterminate(true);

@@ -12,19 +12,37 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.AfterNavigationEvent;
+import com.vaadin.flow.router.AfterNavigationObserver;
 import org.delcom.ifs25050springbootsopanchat.domain.entity.User;
 import org.delcom.ifs25050springbootsopanchat.framework.auth.AuthSession;
 
-public class MainLayout extends AppLayout {
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class MainLayout extends AppLayout implements AfterNavigationObserver {
     private static final String SIDEBAR_BG = "#0f1e36";
     private final AuthSession authSession;
+    private final Map<String, Button> navButtons = new LinkedHashMap<>();
 
     public MainLayout(AuthSession authSession) {
         this.authSession = authSession;
+        UiHelper.injectGlobalStyles();
         setPrimarySection(Section.DRAWER);
         getElement().getStyle().set(UiHelper.CSS_BG, "#f1f5f9");
         createHeader();
         createDrawer();
+    }
+
+    @Override
+    public void afterNavigation(AfterNavigationEvent event) {
+        String currentPath = event.getLocation().getPath();
+        navButtons.forEach((route, btn) -> {
+            btn.removeClassName("sc-nav-active");
+            if (route.equals(currentPath)) {
+                btn.addClassName("sc-nav-active");
+            }
+        });
     }
 
     private void createHeader() {
@@ -43,7 +61,20 @@ public class MainLayout extends AppLayout {
         titleBox.setPadding(false);
         titleBox.setSpacing(false);
 
-        Span aiPill = UiHelper.createPill("AI Aktif", "#dcfce7", "#166534");
+        Span dot = new Span();
+        dot.addClassName("sc-pulse-dot");
+        Span aiText = new Span("AI Aktif");
+        HorizontalLayout aiPill = new HorizontalLayout(dot, aiText);
+        aiPill.setSpacing(false);
+        aiPill.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        aiPill.getStyle()
+                .set(UiHelper.CSS_BG, "#dcfce7")
+                .set(UiHelper.CSS_COLOR, "#166534")
+                .set(UiHelper.CSS_PADDING, "4px 12px")
+                .set(UiHelper.CSS_RADIUS, "999px")
+                .set(UiHelper.CSS_FONT_SIZE, "0.78rem")
+                .set(UiHelper.CSS_FONT_WEIGHT, "600");
+
         User current = authSession.getCurrentUser().orElse(null);
         String name = current != null ? current.getFullName() : "Tamu";
         Div avatar = UiHelper.createAvatarCircle(UiHelper.initialOf(current), "28px", UiHelper.COLOR_PRIMARY, UiHelper.COLOR_WHITE);
@@ -55,7 +86,9 @@ public class MainLayout extends AppLayout {
                 .set(UiHelper.CSS_BG, "#f8fafc")
                 .set(UiHelper.CSS_BORDER, UiHelper.COLOR_BORDER)
                 .set(UiHelper.CSS_RADIUS, "999px")
-                .set(UiHelper.CSS_PADDING, "4px 12px 4px 5px");
+                .set(UiHelper.CSS_PADDING, "4px 12px 4px 5px")
+                .set(UiHelper.CSS_CURSOR, "pointer");
+        userChip.addClickListener(e -> UI.getCurrent().navigate("profile"));
 
         HorizontalLayout header = new HorizontalLayout(toggle, titleBox, aiPill, userChip);
         header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
@@ -110,6 +143,7 @@ public class MainLayout extends AppLayout {
             UI.getCurrent().navigate(LoginView.class);
         });
         logoutBtn.setWidthFull();
+        logoutBtn.addClassName("sc-btn-action");
         logoutBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
         logoutBtn.getStyle().set(UiHelper.CSS_BG, "#e11d48").set(UiHelper.CSS_RADIUS, "8px");
         footer.add(logoutBtn);
@@ -192,6 +226,7 @@ public class MainLayout extends AppLayout {
         icon.setColor(iconColor);
         Button btn = new Button(label, icon, e -> UI.getCurrent().navigate(route));
         btn.setWidthFull();
+        btn.addClassName("sc-nav-btn");
         btn.getStyle()
                 .set("justify-content", "flex-start")
                 .set(UiHelper.CSS_BG, "transparent")
@@ -199,7 +234,8 @@ public class MainLayout extends AppLayout {
                 .set(UiHelper.CSS_RADIUS, "8px")
                 .set(UiHelper.CSS_FONT_SIZE, "0.86rem")
                 .set(UiHelper.CSS_CURSOR, "pointer")
-                .set("margin-bottom", "2px");
+                .set("margin-bottom", "3px");
+        navButtons.put(route, btn);
         return btn;
     }
 }

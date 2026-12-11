@@ -38,13 +38,93 @@ public final class UiHelper {
     public static final String COLOR_DARK = "#0f172a";
     public static final String COLOR_PRIMARY = "#0369a1";
 
+    private static final String GLOBAL_CSS = """
+            @keyframes scFadeUp {
+              from { opacity: 0; transform: translateY(8px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes scPulse {
+              0%, 100% { transform: scale(1); opacity: 1; }
+              50% { transform: scale(1.35); opacity: 0.55; }
+            }
+            .sc-page-enter {
+              animation: scFadeUp 0.28s ease-out both;
+            }
+            .sc-card {
+              transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            }
+            .sc-card:hover {
+              box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08) !important;
+            }
+            .sc-interactive-card {
+              transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+            }
+            .sc-interactive-card:hover {
+              transform: translateY(-3px);
+              border-color: #7dd3fc !important;
+              box-shadow: 0 12px 26px rgba(3, 105, 161, 0.13) !important;
+            }
+            .sc-interactive-card:active {
+              transform: translateY(-1px);
+            }
+            .sc-nav-btn {
+              transition: background-color 0.18s ease, transform 0.16s ease, color 0.18s ease;
+            }
+            .sc-nav-btn:hover {
+              background: rgba(255, 255, 255, 0.09) !important;
+              transform: translateX(3px);
+            }
+            .sc-nav-active {
+              background: linear-gradient(90deg, rgba(14, 165, 233, 0.28), rgba(14, 165, 233, 0.10)) !important;
+              border-left: 3px solid #38bdf8 !important;
+              color: #ffffff !important;
+              font-weight: 600 !important;
+            }
+            .sc-btn-action {
+              transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.18s ease;
+            }
+            .sc-btn-action:hover {
+              transform: translateY(-1px);
+              box-shadow: 0 6px 14px rgba(3, 105, 161, 0.22);
+              filter: brightness(1.04);
+            }
+            .sc-btn-action:active {
+              transform: translateY(0);
+            }
+            .sc-pulse-dot {
+              display: inline-block;
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              background: #16a34a;
+              margin-right: 6px;
+              animation: scPulse 2s infinite ease-in-out;
+            }
+            """;
+
     private UiHelper() {
+    }
+
+    public static void injectGlobalStyles() {
+        UI ui = UI.getCurrent();
+        if (ui == null) {
+            return;
+        }
+        ui.getPage().executeJs(
+                "if (!document.getElementById('sc-global-styles')) {"
+                        + "const st = document.createElement('style');"
+                        + "st.id = 'sc-global-styles';"
+                        + "st.textContent = $0;"
+                        + "document.head.appendChild(st);"
+                        + "}",
+                GLOBAL_CSS);
     }
 
     public static VerticalLayout createCard() {
         VerticalLayout card = new VerticalLayout();
         card.setWidthFull();
         card.setSpacing(true);
+        card.addClassName("sc-card");
         card.getStyle()
                 .set(CSS_BG, COLOR_WHITE)
                 .set(CSS_BORDER, COLOR_BORDER)
@@ -122,6 +202,7 @@ public final class UiHelper {
         VerticalLayout card = new VerticalLayout();
         card.setWidthFull();
         card.setSpacing(false);
+        card.addClassName("sc-card");
         card.getStyle()
                 .set(CSS_BG, bg)
                 .set(CSS_BORDER, COLOR_BORDER)
@@ -154,6 +235,7 @@ public final class UiHelper {
         if (drafts == null || drafts.isEmpty()) {
             return;
         }
+        target.addClassName("sc-page-enter");
         H3 heading = new H3("Draf Pesan WhatsApp Siap Kirim (" + drafts.size() + " penerima)");
         heading.getStyle().set("margin", "8px 0 4px 0").set(CSS_COLOR, COLOR_DARK);
         target.add(heading);
@@ -165,6 +247,7 @@ public final class UiHelper {
             Span recipient = createPill(draf.getTujuanPenerima(), "#dcfce7", "#166534");
             Button copyBtn = new Button("Salin", VaadinIcon.COPY.create(), e -> copyToClipboard(draf.formatSiapSalin()));
             copyBtn.addThemeVariants(ButtonVariant.LUMO_SUCCESS, ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+            copyBtn.addClassName("sc-btn-action");
 
             Anchor waLink = new Anchor(PengajuanPresenter.buildWhatsAppUrl(draf.formatSiapSalin()), "Buka WhatsApp");
             waLink.setTarget("_blank");

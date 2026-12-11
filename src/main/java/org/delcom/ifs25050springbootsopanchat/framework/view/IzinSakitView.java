@@ -91,6 +91,7 @@ public class IzinSakitView extends AbstractIzinView {
         TextArea keluhan = new TextArea("Keluhan / Kondisi Sakit *");
         keluhan.setPlaceholder("Contoh: Demam tinggi dan pusing sejak pagi sehingga perlu berobat ke Klinik Del.");
         keluhan.setWidthFull();
+        attachLiveCounter(keluhan, 500, "Demam tinggi dan pusing sejak pagi sehingga perlu berobat ke Klinik Del.");
 
         TextField sesiMatkul = new TextField("Sesi & Mata Kuliah Hari Ini (opsional)");
         sesiMatkul.setPlaceholder("Contoh: Sesi 1-2 (08.00-10.00) PBO");

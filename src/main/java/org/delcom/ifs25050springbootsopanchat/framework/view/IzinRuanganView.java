@@ -46,6 +46,7 @@ public class IzinRuanganView extends AbstractIzinView {
         TextArea keperluan = new TextArea("Keperluan Peminjaman Ruangan *");
         keperluan.setPlaceholder("Contoh: Kuliah pengganti / presentasi proyek kelompok kelas 12IF1.");
         keperluan.setWidthFull();
+        attachLiveCounter(keperluan, 500, "Presentasi proyek kelompok dan latihan bersama kelas.");
 
         ProgressBar loading = new ProgressBar();
         loading.setIndeterminate(true);
