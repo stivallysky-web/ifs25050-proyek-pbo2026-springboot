@@ -3,79 +3,43 @@ package org.delcom.ifs25050springbootsopanchat.framework.view;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.checkbox.Checkbox;
-import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.datetimepicker.DateTimePicker;
-import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
-import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.progressbar.ProgressBar;
-import com.vaadin.flow.component.textfield.TextArea;
-import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.streams.UploadHandler;
 import org.delcom.ifs25050springbootsopanchat.adapter.presenter.PengajuanPresenter;
-import org.delcom.ifs25050springbootsopanchat.domain.entity.DashboardSummary;
-import org.delcom.ifs25050springbootsopanchat.domain.entity.DrafPesanWA;
-import org.delcom.ifs25050springbootsopanchat.domain.entity.GeneratedDraft;
 import org.delcom.ifs25050springbootsopanchat.domain.entity.JenisIzin;
 import org.delcom.ifs25050springbootsopanchat.domain.entity.PengajuanIzin;
-import org.delcom.ifs25050springbootsopanchat.domain.entity.StatusIzin;
 import org.delcom.ifs25050springbootsopanchat.domain.entity.User;
-import org.delcom.ifs25050springbootsopanchat.domain.exception.DomainException;
-import org.delcom.ifs25050springbootsopanchat.domain.repository.IFileStorage;
 import org.delcom.ifs25050springbootsopanchat.framework.auth.AuthSession;
-import org.delcom.ifs25050springbootsopanchat.usecase.DrafPesanUseCase;
 import org.delcom.ifs25050springbootsopanchat.usecase.PengajuanIzinUseCase;
 
-import java.io.ByteArrayInputStream;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
 
 @Route(value = "", layout = MainLayout.class)
-@PageTitle("Dashboard Perizinan | SopanChat IT Del")
+@PageTitle("Dashboard - SopanChat IT Del")
 public class DashboardView extends VerticalLayout implements BeforeEnterObserver {
     private final AuthSession authSession;
     private final PengajuanIzinUseCase pengajuanUseCase;
-    private final DrafPesanUseCase drafUseCase;
-    private final IFileStorage fileStorage;
 
-    private final HorizontalLayout summaryRow = new HorizontalLayout();
-    private final Grid<PengajuanIzin> grid = new Grid<>(PengajuanIzin.class, false);
-    private final TextField searchField = new TextField();
-    private final ComboBox<JenisIzin> filterJenis = new ComboBox<>();
-    private final ComboBox<String> sortBox = new ComboBox<>();
-
-    public DashboardView(AuthSession authSession,
-                         PengajuanIzinUseCase pengajuanUseCase,
-                         DrafPesanUseCase drafUseCase,
-                         IFileStorage fileStorage) {
+    public DashboardView(AuthSession authSession, PengajuanIzinUseCase pengajuanUseCase) {
         this.authSession = authSession;
         this.pengajuanUseCase = pengajuanUseCase;
-        this.drafUseCase = drafUseCase;
-        this.fileStorage = fileStorage;
-
-        setSizeFull();
+        setWidthFull();
         setPadding(true);
+        setSpacing(true);
         getElement().setAttribute("role", "main");
-
-        summaryRow.setWidthFull();
-        configureToolbar();
-        configureGrid();
-        add(summaryRow, buildToolbar(), grid);
+        getStyle().set("max-width", "1240px").set("margin", "0 auto");
     }
 
     @Override
@@ -84,309 +48,238 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             event.forwardTo(LoginView.class);
             return;
         }
-        refreshData();
+        renderDashboard(authSession.getCurrentUser().orElseThrow());
     }
 
-    private void configureToolbar() {
-        searchField.setPlaceholder("Cari keperluan / lokasi...");
-        searchField.setClearButtonVisible(true);
-        searchField.addValueChangeListener(e -> refreshData());
+    private void renderDashboard(User user) {
+        removeAll();
+        List<PengajuanIzin> all = pengajuanUseCase.listByUser(user.getId(), "", null, true);
 
-        filterJenis.setPlaceholder("Semua Jenis Izin");
-        filterJenis.setItems(JenisIzin.values());
-        filterJenis.setItemLabelGenerator(JenisIzin::getLabel);
-        filterJenis.setClearButtonVisible(true);
-        filterJenis.addValueChangeListener(e -> refreshData());
+        long cSakit = countBy(all, JenisIzin.SAKIT);
+        long cKeluar = countBy(all, JenisIzin.KELUAR);
+        long cBermalam = countBy(all, JenisIzin.BERMALAM);
+        long cKolab = countBy(all, JenisIzin.KOLABORATIF);
+        long cRuangan = countBy(all, JenisIzin.RUANGAN);
 
-        sortBox.setItems("Terbaru di atas", "Terlama di atas");
-        sortBox.setValue("Terbaru di atas");
-        sortBox.addValueChangeListener(e -> refreshData());
+        add(buildHeroBanner(user),
+                buildStatRow(all.size(), cSakit, cKeluar, cBermalam, cKolab, cRuangan),
+                buildCategorySection(cSakit, cKeluar, cBermalam, cKolab, cRuangan),
+                buildRecentSection(all));
     }
 
-    private HorizontalLayout buildToolbar() {
-        Button addBtn = new Button("Tambah Pengajuan", e -> openFormDialog(null));
-        addBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        HorizontalLayout bar = new HorizontalLayout(searchField, filterJenis, sortBox, addBtn);
-        bar.setWidthFull();
-        bar.expand(searchField);
-        return bar;
+    private HorizontalLayout buildHeroBanner(User user) {
+        Span greet = new Span("SELAMAT DATANG");
+        greet.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.75rem").set("letter-spacing", "0.08em").set("opacity", "0.85");
+
+        H2 name = new H2(user.getFullName());
+        name.getStyle().set("margin", "4px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.75rem");
+
+        Paragraph sub = new Paragraph("Jalur " + user.getTipeMahasiswa().getLabel()
+                + " aktif - pesan keasramaan langsung diarahkan ke " + UiHelper.describeAsramaRoute(user) + ".");
+        sub.getStyle().set("margin", "0 0 14px 0").set("opacity", "0.92").set(UiHelper.CSS_FONT_SIZE, "0.9rem");
+
+        Button createBtn = new Button("+ Buat izin baru", e -> UI.getCurrent().navigate("izin/keluar"));
+        createBtn.getStyle()
+                .set(UiHelper.CSS_BG, UiHelper.COLOR_WHITE)
+                .set(UiHelper.CSS_COLOR, "#0b4f78")
+                .set(UiHelper.CSS_FONT_WEIGHT, "600")
+                .set(UiHelper.CSS_RADIUS, "8px");
+
+        Button historyBtn = new Button("Lihat riwayat", VaadinIcon.CLOCK.create(), e -> UI.getCurrent().navigate("riwayat"));
+        historyBtn.getStyle()
+                .set(UiHelper.CSS_BG, "rgba(255,255,255,0.16)")
+                .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
+                .set(UiHelper.CSS_RADIUS, "8px");
+
+        VerticalLayout left = new VerticalLayout(greet, name, sub, new HorizontalLayout(createBtn, historyBtn));
+        left.setPadding(false);
+        left.setSpacing(false);
+
+        Span statusTitle = new Span("STATUS AI");
+        statusTitle.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.7rem").set("opacity", "0.8");
+        Span statusMain = new Span("AI Generator aktif");
+        statusMain.getStyle().set(UiHelper.CSS_FONT_WEIGHT, "700").set(UiHelper.CSS_COLOR, "#6ee7b7");
+        Span statusDesc = new Span("Pesan disusun otomatis, baku, dan siap kirim ke WhatsApp.");
+        statusDesc.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.78rem").set("opacity", "0.85");
+
+        VerticalLayout aiCard = new VerticalLayout(statusTitle, statusMain, statusDesc);
+        aiCard.setWidth("240px");
+        aiCard.setSpacing(false);
+        aiCard.getStyle()
+                .set(UiHelper.CSS_BG, "rgba(255,255,255,0.12)")
+                .set(UiHelper.CSS_RADIUS, "12px")
+                .set(UiHelper.CSS_PADDING, "14px 16px");
+
+        HorizontalLayout banner = new HorizontalLayout(left, aiCard);
+        banner.setWidthFull();
+        banner.expand(left);
+        banner.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        banner.getStyle()
+                .set(UiHelper.CSS_BG, "linear-gradient(135deg, #0b3c5d 0%, #0e6b85 100%)")
+                .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
+                .set(UiHelper.CSS_RADIUS, "16px")
+                .set(UiHelper.CSS_PADDING, "26px 28px")
+                .set("flex-wrap", "wrap");
+        return banner;
     }
 
-    private void configureGrid() {
-        grid.setSizeFull();
-        grid.addColumn(i -> i.getJenisIzin().getLabel()).setHeader("Jenis Izin").setAutoWidth(true);
-        grid.addColumn(PengajuanIzin::getKeperluan).setHeader("Keperluan").setFlexGrow(2);
-        grid.addColumn(PengajuanPresenter::formatJadwal).setHeader("Jadwal").setAutoWidth(true);
-        grid.addComponentColumn(i -> {
-            Span badge = new Span(i.getStatus().name());
-            badge.getElement().getThemeList().add(PengajuanPresenter.statusTheme(i.getStatus()));
-            return badge;
-        }).setHeader("Status").setAutoWidth(true);
-
-        grid.addComponentColumn(i -> {
-            if (i.getProofPath() == null || i.getProofPath().isBlank()) {
-                return new Span("-");
-            }
-            Image thumb = new Image(i.getProofPath(), "Bukti");
-            thumb.setWidth("42px");
-            thumb.setHeight("42px");
-            thumb.getStyle().set("object-fit", "cover").set("border-radius", "6px").set("cursor", "pointer");
-            thumb.addClickListener(e -> new ImagePreviewDialog(i.getProofPath(), "Bukti Pengajuan").open());
-            return thumb;
-        }).setHeader("Bukti").setAutoWidth(true);
-
-        grid.addComponentColumn(i -> {
-            Button aiBtn = new Button("Generate AI", e -> openAiDialog(i));
-            aiBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-
-            Button draftsBtn = new Button("Draf WA", e -> openDraftsDialog(i));
-            draftsBtn.addThemeVariants(ButtonVariant.LUMO_SMALL);
-
-            Button editBtn = new Button("Edit", e -> openFormDialog(i));
-            editBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
-
-            Button delBtn = new Button("Hapus", e -> confirmDelete(i));
-            delBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
-
-            return new HorizontalLayout(aiBtn, draftsBtn, editBtn, delBtn);
-        }).setHeader("Aksi").setAutoWidth(true);
-    }
-
-    private void refreshData() {
-        User user = authSession.getCurrentUser().orElse(null);
-        if (user == null) {
-            return;
-        }
-        DashboardSummary summary = pengajuanUseCase.getSummary(user.getId());
-        summaryRow.removeAll();
-        summaryRow.add(
-                summaryCard("Total Pengajuan", String.valueOf(summary.totalPengajuan()), "#1e3a8a"),
-                summaryCard("Total Draf WA", String.valueOf(summary.totalDrafWA()), "#065f46"),
-                summaryCard("Izin Aktif/Disetujui", String.valueOf(summary.totalIzinDiajukan()), "#7c2d12"),
-                summaryCard("Dengan Bukti/Surat", String.valueOf(summary.totalDenganBukti()), "#4c1d95")
+    private FlexLayout buildStatRow(long total, long sakit, long keluar, long bermalam, long kolab, long ruangan) {
+        FlexLayout row = new FlexLayout(
+                statCard("TOTAL ARSIP", total, VaadinIcon.ARCHIVE, "#e2e8f0", "#0f172a"),
+                statCard("SAKIT", sakit, VaadinIcon.DOCTOR, "#ffe4e6", "#e11d48"),
+                statCard("IZIN KELUAR", keluar, VaadinIcon.EXIT, "#fef3c7", "#d97706"),
+                statCard("BERMALAM", bermalam, VaadinIcon.MOON, "#ede9fe", "#7c3aed"),
+                statCard("KOLABORATIF", kolab, VaadinIcon.GROUP, "#ccfbf1", "#0d9488"),
+                statCard("RUANGAN", ruangan, VaadinIcon.BUILDING, "#dbeafe", "#2563eb")
         );
-
-        boolean newest = !"Terlama di atas".equals(sortBox.getValue());
-        List<PengajuanIzin> rows = pengajuanUseCase.listByUser(
-                user.getId(), searchField.getValue(), filterJenis.getValue(), newest);
-        grid.setItems(rows);
+        row.setWidthFull();
+        row.setFlexWrap(FlexLayout.FlexWrap.WRAP);
+        row.getStyle().set("gap", "12px");
+        return row;
     }
 
-    private Div summaryCard(String label, String value, String accentColor) {
-        Div card = new Div();
+    private Div statCard(String label, long count, VaadinIcon icon, String iconBg, String iconFg) {
+        Span lbl = new Span(label);
+        lbl.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.72rem").set(UiHelper.CSS_FONT_WEIGHT, "700").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
+        Span num = new Span(String.valueOf(count));
+        num.getStyle().set(UiHelper.CSS_FONT_SIZE, "1.5rem").set(UiHelper.CSS_FONT_WEIGHT, "800").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        VerticalLayout text = new VerticalLayout(lbl, num);
+        text.setPadding(false);
+        text.setSpacing(false);
+
+        HorizontalLayout inner = new HorizontalLayout(text, UiHelper.createIconBox(icon, iconBg, iconFg));
+        inner.setWidthFull();
+        inner.expand(text);
+        inner.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+
+        Div card = new Div(inner);
         card.getStyle()
-                .set("flex", "1")
-                .set("padding", "16px")
-                .set("border-radius", "10px")
-                .set("background", "#f8fafc")
-                .set("border", "1px solid #cbd5e1")
-                .set("border-top", "4px solid " + accentColor);
-        Span title = new Span(label);
-        title.getStyle().set("display", "block").set("font-size", "0.85rem").set("color", "#334155");
-        Span num = new Span(value);
-        num.getStyle().set("font-size", "1.6rem").set("font-weight", "700").set("color", "#0f172a");
-        card.add(title, num);
+                .set("flex", "1 1 160px")
+                .set(UiHelper.CSS_BG, UiHelper.COLOR_WHITE)
+                .set(UiHelper.CSS_BORDER, UiHelper.COLOR_BORDER)
+                .set(UiHelper.CSS_RADIUS, "12px")
+                .set(UiHelper.CSS_PADDING, "14px 16px");
         return card;
     }
 
-    private void openFormDialog(PengajuanIzin existing) {
-        User user = authSession.getCurrentUser().orElseThrow();
-        Dialog dialog = new Dialog();
-        dialog.setHeaderTitle(existing == null ? "Tambah Pengajuan Izin" : "Edit Pengajuan Izin");
-        dialog.setWidth("540px");
+    private VerticalLayout buildCategorySection(long sakit, long keluar, long bermalam, long kolab, long ruangan) {
+        Span title = new Span("PILIH JENIS PERIZINAN CIS IT DEL");
+        title.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.82rem").set(UiHelper.CSS_FONT_WEIGHT, "700").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        Span sub = new Span("Setiap formulir otomatis menyusun draf WhatsApp sesuai hierarki penerima.");
+        sub.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
 
-        ComboBox<JenisIzin> jenisField = new ComboBox<>("Jenis Izin");
-        jenisField.setItems(JenisIzin.values());
-        jenisField.setItemLabelGenerator(JenisIzin::getLabel);
-        jenisField.setValue(existing != null ? existing.getJenisIzin() : JenisIzin.KELUAR);
-        jenisField.setWidthFull();
+        FlexLayout grid = new FlexLayout(
+                categoryCard("Izin Sakit & Klinik Del", "Laporan sakit awal atau unggah Surat Keterangan Sakit Klinik Del.",
+                        sakit, VaadinIcon.DOCTOR, "#ffe4e6", "#e11d48", "izin/sakit"),
+                categoryCard("Izin Keluar (IK)", "Konfirmasi pengajuan IK CIS ke Asrama, Dosen Wali, dan Dosen Mata Kuliah terdampak.",
+                        keluar, VaadinIcon.EXIT, "#fef3c7", "#d97706", "izin/keluar"),
+                categoryCard("Izin Bermalam (IB)", "Konfirmasi IB lengkap dengan tempat tujuan dan jadwal berangkat-kembali.",
+                        bermalam, VaadinIcon.MOON, "#ede9fe", "#7c3aed", "izin/bermalam"),
+                categoryCard("Izin Kolaboratif", "Permohonan resmi kegiatan kolaboratif kelas/panitia kepada BAAK IT Del.",
+                        kolab, VaadinIcon.GROUP, "#ccfbf1", "#0d9488", "izin/kolaboratif"),
+                categoryCard("Izin Ruangan", "Permohonan peminjaman ruangan kampus ditujukan kepada BAAK IT Del.",
+                        ruangan, VaadinIcon.BUILDING, "#dbeafe", "#2563eb", "izin/ruangan"),
+                buildTipsCard()
+        );
+        grid.setWidthFull();
+        grid.setFlexWrap(FlexLayout.FlexWrap.WRAP);
+        grid.getStyle().set("gap", "14px").set("margin-top", "8px");
 
-        TextArea keperluanField = new TextArea("Keperluan / Keluhan");
-        keperluanField.setWidthFull();
-        if (existing != null) keperluanField.setValue(existing.getKeperluan());
-
-        TextField detailField = new TextField("Detail Lokasi / Tujuan / Ruangan / Nomor Surat");
-        detailField.setWidthFull();
-        if (existing != null && existing.getDetailSpesifik() != null) detailField.setValue(existing.getDetailSpesifik());
-
-        TextField matkulField = new TextField("Mata Kuliah Terdampak (opsional)");
-        matkulField.setWidthFull();
-        if (existing != null && existing.getMataKuliahTerdampak() != null) matkulField.setValue(existing.getMataKuliahTerdampak());
-
-        DateTimePicker mulaiField = new DateTimePicker("Tanggal & Jam Mulai");
-        mulaiField.setWidthFull();
-        if (existing != null) mulaiField.setValue(existing.getTanggalMulai());
-
-        DateTimePicker selesaiField = new DateTimePicker("Tanggal & Jam Selesai");
-        selesaiField.setWidthFull();
-        if (existing != null) selesaiField.setValue(existing.getTanggalSelesai());
-
-        Checkbox suratKlinik = new Checkbox("Melampirkan Surat Keterangan Sakit Klinik Del");
-        if (existing != null) suratKlinik.setValue(existing.isAdaSuratKlinik());
-
-        ComboBox<StatusIzin> statusField = new ComboBox<>("Status");
-        statusField.setItems(StatusIzin.values());
-        statusField.setValue(existing != null ? existing.getStatus() : StatusIzin.DRAFT);
-        statusField.setWidthFull();
-
-        AtomicReference<String> uploadedPath = new AtomicReference<>(existing != null ? existing.getProofPath() : null);
-        Upload upload = new Upload(UploadHandler.inMemory((metadata, data) -> {
-            try {
-                String path = fileStorage.store(metadata.fileName(), new ByteArrayInputStream(data), data.length);
-                uploadedPath.set(path);
-                Notification.show("Bukti berhasil diunggah.", 2500, Notification.Position.TOP_CENTER);
-            } catch (DomainException ex) {
-                Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
-            }
-        }));
-        upload.setAcceptedFileTypes("image/png", "image/jpeg", "image/webp", "application/pdf");
-
-        Button saveBtn = new Button("Simpan", e -> {
-            try {
-                if (existing == null) {
-                    pengajuanUseCase.create(user.getId(), jenisField.getValue(), keperluanField.getValue(),
-                            detailField.getValue(), matkulField.getValue(), mulaiField.getValue(),
-                            selesaiField.getValue(), suratKlinik.getValue(), statusField.getValue(), uploadedPath.get());
-                } else {
-                    pengajuanUseCase.update(existing.getId(), user.getId(), jenisField.getValue(), keperluanField.getValue(),
-                            detailField.getValue(), matkulField.getValue(), mulaiField.getValue(),
-                            selesaiField.getValue(), suratKlinik.getValue(), statusField.getValue(), uploadedPath.get());
-                }
-                dialog.close();
-                refreshData();
-            } catch (DomainException ex) {
-                Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
-            }
-        });
-        saveBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-
-        VerticalLayout form = new VerticalLayout(jenisField, keperluanField, detailField, matkulField,
-                mulaiField, selesaiField, suratKlinik, statusField, upload);
-        dialog.add(form);
-        dialog.getFooter().add(new Button("Batal", e -> dialog.close()), saveBtn);
-        dialog.open();
+        VerticalLayout wrapper = new VerticalLayout(title, sub, grid);
+        wrapper.setPadding(false);
+        wrapper.setSpacing(false);
+        wrapper.setWidthFull();
+        return wrapper;
     }
 
-    private void openAiDialog(PengajuanIzin pengajuan) {
-        User user = authSession.getCurrentUser().orElseThrow();
-        UI ui = UI.getCurrent();
+    private VerticalLayout categoryCard(String title, String desc, long count,
+                                        VaadinIcon icon, String iconBg, String iconFg, String route) {
+        Span pill = UiHelper.createPill(count + " arsip", iconBg, iconFg);
+        HorizontalLayout top = new HorizontalLayout(UiHelper.createIconBox(icon, iconBg, iconFg), pill);
+        top.setWidthFull();
+        top.setJustifyContentMode(JustifyContentMode.BETWEEN);
+        top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
 
-        Dialog dialog = new Dialog();
-        dialog.setHeaderTitle("Generate Draf Pesan WA dengan AI");
-        dialog.setWidth("680px");
+        H3 heading = new H3(title);
+        heading.getStyle().set("margin", "8px 0 4px 0").set(UiHelper.CSS_FONT_SIZE, "1rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        Paragraph p = new Paragraph(desc);
+        p.getStyle().set("margin", "0 0 10px 0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
 
-        TextArea promptField = new TextArea("Instruksi Tambahan untuk AI");
-        promptField.setWidthFull();
-        promptField.setValue("Buat pesan WhatsApp yang sangat sopan, jelas, dan sesuai hierarki CIS IT Del.");
+        Button linkBtn = new Button("Buat pesan ->", e -> UI.getCurrent().navigate(route));
+        linkBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+        linkBtn.getStyle().set(UiHelper.CSS_COLOR, iconFg).set(UiHelper.CSS_FONT_WEIGHT, "600");
 
-        ProgressBar loading = new ProgressBar();
-        loading.setIndeterminate(true);
-        loading.setVisible(false);
-
-        VerticalLayout previewBox = new VerticalLayout();
-        previewBox.setPadding(false);
-
-        AtomicReference<List<GeneratedDraft>> latestPreview = new AtomicReference<>(List.of());
-        Button applyBtn = new Button("Terapkan & Simpan Draf", e -> {
-            try {
-                drafUseCase.saveGeneratedDrafts(pengajuan.getId(), user.getId(), latestPreview.get(), "AI Generator");
-                Notification.show("Draf AI berhasil disimpan!", 3000, Notification.Position.TOP_CENTER);
-                dialog.close();
-                refreshData();
-            } catch (DomainException ex) {
-                Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
-            }
-        });
-        applyBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        applyBtn.setEnabled(false);
-
-        Button generateBtn = new Button("Generate Preview AI", e -> {
-            loading.setVisible(true);
-            applyBtn.setEnabled(false);
-            previewBox.removeAll();
-            String prompt = promptField.getValue();
-
-            CompletableFuture.supplyAsync(() -> drafUseCase.previewWithAi(user, pengajuan, prompt))
-                    .whenComplete((drafts, err) -> ui.access(() -> {
-                        loading.setVisible(false);
-                        if (err != null) {
-                            Throwable root = err.getCause() != null ? err.getCause() : err;
-                            Notification.show("Gagal Generate AI: " + root.getMessage(), 4000, Notification.Position.TOP_CENTER);
-                            return;
-                        }
-                        latestPreview.set(drafts);
-                        applyBtn.setEnabled(!drafts.isEmpty());
-                        for (GeneratedDraft d : drafts) {
-                            VerticalLayout item = new VerticalLayout();
-                            item.getStyle().set("border", "1px solid #cbd5e1").set("border-radius", "8px").set("padding", "12px");
-                            item.add(new H3(d.tujuanPenerima() + " — " + d.subjek()));
-                            TextArea area = new TextArea("Pratinjau Isi Pesan");
-                            area.setWidthFull();
-                            area.setValue(d.isiPesan());
-                            area.setReadOnly(true);
-                            item.add(area, new Paragraph("Catatan etika: " + d.catatanEtika()));
-                            previewBox.add(item);
-                        }
-                    }));
-        });
-        generateBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-
-        dialog.add(new VerticalLayout(promptField, generateBtn, loading, previewBox));
-        dialog.getFooter().add(new Button("Tutup", e -> dialog.close()), applyBtn);
-        dialog.open();
+        VerticalLayout card = UiHelper.createCard();
+        card.setWidth(null);
+        card.getStyle().set("flex", "1 1 320px").set(UiHelper.CSS_CURSOR, "pointer");
+        card.add(top, heading, p, linkBtn);
+        card.addClickListener(e -> UI.getCurrent().navigate(route));
+        return card;
     }
 
-    private void openDraftsDialog(PengajuanIzin pengajuan) {
-        User user = authSession.getCurrentUser().orElseThrow();
-        Dialog dialog = new Dialog();
-        dialog.setHeaderTitle("Draf Pesan WA Tersimpan");
-        dialog.setWidth("680px");
+    private VerticalLayout buildTipsCard() {
+        VerticalLayout card = new VerticalLayout();
+        card.setSpacing(false);
+        card.getStyle()
+                .set("flex", "1 1 320px")
+                .set(UiHelper.CSS_BG, "#0f172a")
+                .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
+                .set(UiHelper.CSS_RADIUS, "14px")
+                .set(UiHelper.CSS_PADDING, "22px");
 
-        VerticalLayout listLayout = new VerticalLayout();
-        List<DrafPesanWA> drafts = drafUseCase.listByPengajuan(pengajuan.getId());
-        if (drafts.isEmpty()) {
-            listLayout.add(new Paragraph("Belum ada draf tersimpan. Klik Generate AI untuk membuat draf."));
+        H3 heading = new H3("Tips pesan sopan");
+        heading.getStyle().set("margin", "0 0 10px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1rem");
+        card.add(heading,
+                tipLine("Sebutkan identitas dan tujuan dengan jelas."),
+                tipLine("Gunakan waktu dan tempat yang spesifik."),
+                tipLine("Periksa ulang draf sebelum dikirim ke WhatsApp."));
+        return card;
+    }
+
+    private Paragraph tipLine(String text) {
+        Paragraph p = new Paragraph("v  " + text);
+        p.getStyle().set("margin", "6px 0 0 0").set(UiHelper.CSS_FONT_SIZE, "0.85rem").set(UiHelper.CSS_COLOR, "#cbd5e1");
+        return p;
+    }
+
+    private VerticalLayout buildRecentSection(List<PengajuanIzin> all) {
+        H3 heading = new H3("Aktivitas Terbaru");
+        heading.getStyle().set("margin", "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        Button seeAll = new Button("Lihat semua ->", e -> UI.getCurrent().navigate("riwayat"));
+        seeAll.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+
+        HorizontalLayout header = new HorizontalLayout(heading, seeAll);
+        header.setWidthFull();
+        header.setJustifyContentMode(JustifyContentMode.BETWEEN);
+        header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+
+        VerticalLayout list = UiHelper.createCard();
+        if (all.isEmpty()) {
+            list.add(new Paragraph("Belum ada aktivitas perizinan. Pilih salah satu kategori di atas untuk mulai."));
         } else {
-            for (DrafPesanWA draf : drafts) {
-                TextArea editor = new TextArea(draf.getRingkasanTujuan() + " (" + draf.getSumberGenerator() + ")");
-                editor.setWidthFull();
-                editor.setValue(draf.formatSiapSalin());
+            all.stream().limit(4).forEach(item -> {
+                Span badge = UiHelper.createPill(item.getJenisIzin().getLabel(), "#e0f2fe", "#0369a1");
+                Span keperluan = new Span(item.getKeperluan());
+                keperluan.getStyle().set(UiHelper.CSS_FONT_WEIGHT, "600").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+                Span jadwal = new Span(PengajuanPresenter.formatJadwal(item));
+                jadwal.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.8rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
 
-                Button updateBtn = new Button("Simpan Edit", e -> {
-                    drafUseCase.updateIsiPesan(draf.getId(), user.getId(), editor.getValue());
-                    Notification.show("Draf diperbarui.", 2500, Notification.Position.TOP_CENTER);
-                });
-                Anchor waLink = new Anchor(PengajuanPresenter.buildWhatsAppUrl(draf.formatSiapSalin()), "Buka WhatsApp");
-                waLink.setTarget("_blank");
-
-                Button delBtn = new Button("Hapus", e -> {
-                    drafUseCase.deleteDraf(draf.getId(), user.getId());
-                    dialog.close();
-                    refreshData();
-                });
-                delBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
-                listLayout.add(editor, new HorizontalLayout(updateBtn, waLink, delBtn));
-            }
+                HorizontalLayout row = new HorizontalLayout(badge, keperluan, jadwal);
+                row.setWidthFull();
+                row.expand(keperluan);
+                row.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+                row.getStyle().set(UiHelper.CSS_PADDING, "8px 0").set("border-bottom", "1px solid #f1f5f9");
+                list.add(row);
+            });
         }
-        dialog.add(listLayout);
-        dialog.getFooter().add(new Button("Tutup", e -> dialog.close()));
-        dialog.open();
+
+        VerticalLayout wrapper = new VerticalLayout(header, list);
+        wrapper.setPadding(false);
+        wrapper.setWidthFull();
+        return wrapper;
     }
 
-    private void confirmDelete(PengajuanIzin pengajuan) {
-        User user = authSession.getCurrentUser().orElseThrow();
-        Dialog confirm = new Dialog();
-        confirm.setHeaderTitle("Konfirmasi Hapus Pengajuan");
-        confirm.add(new Paragraph("Hapus pengajuan \"" + pengajuan.getKeperluan() + "\" beserta seluruh draf WA terkait?"));
-
-        Button cancelBtn = new Button("Batal", e -> confirm.close());
-        Button deleteBtn = new Button("Hapus", e -> {
-            pengajuanUseCase.delete(pengajuan.getId(), user.getId());
-            confirm.close();
-            refreshData();
-        });
-        deleteBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
-        confirm.getFooter().add(cancelBtn, deleteBtn);
-        confirm.open();
+    private static long countBy(List<PengajuanIzin> items, JenisIzin jenis) {
+        return items.stream().filter(i -> i.getJenisIzin() == jenis).count();
     }
 }
