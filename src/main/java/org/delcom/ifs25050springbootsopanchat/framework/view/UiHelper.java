@@ -100,6 +100,30 @@ public final class UiHelper {
               margin-right: 6px;
               animation: scPulse 2s infinite ease-in-out;
             }
+            vaadin-text-field::part(input-field),
+            vaadin-password-field::part(input-field),
+            vaadin-text-area::part(input-field),
+            vaadin-combo-box::part(input-field),
+            vaadin-date-time-picker-date-picker::part(input-field),
+            vaadin-date-time-picker-time-picker::part(input-field) {
+              background: #f8fafc;
+              border: 1px solid #cbd5e1;
+              border-radius: 10px;
+              transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+            }
+            vaadin-text-field[focused]::part(input-field),
+            vaadin-password-field[focused]::part(input-field),
+            vaadin-text-area[focused]::part(input-field),
+            vaadin-combo-box[focused]::part(input-field) {
+              background: #ffffff;
+              border-color: #0284c7;
+              box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+            }
+            vaadin-grid {
+              border-radius: 12px;
+              overflow: hidden;
+              border: 1px solid #e2e8f0;
+            }
             """;
 
     private UiHelper() {
@@ -111,7 +135,8 @@ public final class UiHelper {
             return;
         }
         ui.getPage().executeJs(
-                "if (!document.getElementById('sc-global-styles')) {"
+                "const existing = document.getElementById('sc-global-styles');"
+                        + "if (existing) { existing.textContent = $0; } else {"
                         + "const st = document.createElement('style');"
                         + "st.id = 'sc-global-styles';"
                         + "st.textContent = $0;"
