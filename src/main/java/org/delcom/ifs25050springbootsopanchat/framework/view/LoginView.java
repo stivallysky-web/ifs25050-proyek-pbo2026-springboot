@@ -39,6 +39,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         this.authUseCase = authUseCase;
         this.authSession = authSession;
 
+        UiHelper.injectGlobalStyles();
         setSizeFull();
         setPadding(false);
         setSpacing(false);
@@ -133,6 +134,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
 
         VerticalLayout card = UiHelper.createCard();
         card.setMaxWidth("410px");
+        card.addClassName("sc-page-enter");
         card.getStyle().set(UiHelper.CSS_PADDING, "30px");
 
         H2 title = new H2("Masuk ke akun");
@@ -147,7 +149,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         usernameField.setWidthFull();
         usernameField.setValueChangeMode(ValueChangeMode.EAGER);
         usernameField.getElement().executeJs(
-                "const inp = this.querySelector('input'); if (inp) { inp.name = 'username'; inp.autocomplete = 'username'; }");
+                "const inp = this.querySelector('input'); if (inp) { inp.id = 'username'; inp.name = 'username'; inp.autocomplete = 'username'; }");
 
         PasswordField passwordField = new PasswordField("Password");
         passwordField.setPlaceholder("Masukkan password");
@@ -155,15 +157,17 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         passwordField.setWidthFull();
         passwordField.setValueChangeMode(ValueChangeMode.EAGER);
         passwordField.getElement().executeJs(
-                "const inp = this.querySelector('input'); if (inp) { inp.name = 'password'; inp.autocomplete = 'current-password'; }");
+                "const inp = this.querySelector('input'); if (inp) { inp.id = 'password'; inp.name = 'password'; inp.autocomplete = 'current-password'; }");
 
         ProgressBar progressBar = new ProgressBar();
         progressBar.setIndeterminate(true);
         progressBar.setVisible(false);
 
         Button submitBtn = new Button("Masuk ke SopanChat", VaadinIcon.SIGN_IN.create());
+        submitBtn.setId("login-submit");
         submitBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         submitBtn.setWidthFull();
+        submitBtn.addClassName("sc-btn-action");
         submitBtn.getElement().setAttribute("type", "submit");
         submitBtn.getStyle()
                 .set(UiHelper.CSS_BG, UiHelper.COLOR_PRIMARY)
@@ -198,8 +202,10 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         try {
             User user = authUseCase.login(usernameField.getValue(), passwordField.getValue());
             authSession.login(user);
-            UiHelper.syncAuthCookie(user.getId());
-            UI.getCurrent().navigate(DashboardView.class);
+            UI.getCurrent().getPage().executeJs(
+                    "document.cookie = 'SOPANCHAT_UID=' + $0 + '; path=/; max-age=604800; SameSite=Lax';"
+                            + "window.location.href = '/';",
+                    String.valueOf(user.getId()));
         } catch (DomainException ex) {
             Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
         } finally {
