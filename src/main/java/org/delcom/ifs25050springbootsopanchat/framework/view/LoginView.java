@@ -2,11 +2,10 @@ package org.delcom.ifs25050springbootsopanchat.framework.view;
 
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -73,7 +72,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         Span brandTitle = new Span("SopanChat IT Del");
         brandTitle.getStyle().set(UiHelper.CSS_FONT_WEIGHT, "700").set(UiHelper.CSS_FONT_SIZE, "1.1rem");
         Span brandSub = new Span("Asisten Izin CIS Institut Teknologi Del");
-        brandSub.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.8rem").set("opacity", "0.85");
+        brandSub.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.85rem").set("opacity", "0.92");
         VerticalLayout brandText = new VerticalLayout(brandTitle, brandSub);
         brandText.setPadding(false);
         brandText.setSpacing(false);
@@ -86,7 +85,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         hero.setSpacing(true);
         hero.setMaxWidth("440px");
 
-        Span aiBadge = UiHelper.createPill("Didukung AI Generator", "rgba(255,255,255,0.16)", UiHelper.COLOR_WHITE);
+        Span aiBadge = UiHelper.createPill("Didukung AI Generator", "rgba(255,255,255,0.2)", UiHelper.COLOR_WHITE);
         H1 headline = new H1("Susun pesan izin yang sopan, rapi, dan siap kirim.");
         headline.getStyle()
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
@@ -96,7 +95,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
 
         Paragraph desc = new Paragraph(
                 "Kelola izin sakit, izin keluar, izin bermalam, izin kolaboratif, dan izin ruangan dalam satu tempat - lengkap dengan draf WhatsApp sesuai hierarki CIS IT Del.");
-        desc.getStyle().set("opacity", "0.9").set(UiHelper.CSS_FONT_SIZE, "0.92rem").set("margin", "0 0 12px 0");
+        desc.getStyle().set("opacity", "0.95").set(UiHelper.CSS_FONT_SIZE, "0.92rem").set("margin", "0 0 12px 0");
 
         hero.add(aiBadge, headline, desc,
                 checkItem("Bahasa Indonesia baku dan formal"),
@@ -104,7 +103,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
                 checkItem("Riwayat tersimpan dan siap disalin"));
 
         Span footer = new Span("Proyek PBO 2026 - Institut Teknologi Del");
-        footer.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.8rem").set("opacity", "0.75");
+        footer.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.82rem").set("opacity", "0.88");
 
         left.add(brandRow, hero, footer);
         return left;
@@ -115,7 +114,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         check.setSize("16px");
         check.setColor("#34d399");
         Span label = new Span(text);
-        label.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.88rem").set("opacity", "0.95");
+        label.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.88rem").set("opacity", "0.98");
         HorizontalLayout row = new HorizontalLayout(check, label);
         row.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         row.setSpacing(true);
@@ -150,7 +149,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         usernameField.setId("login-username");
         usernameField.setValueChangeMode(ValueChangeMode.EAGER);
         usernameField.getElement().executeJs(
-                "const inp = this.querySelector('input'); if (inp) { inp.name = 'username'; inp.autocomplete = 'username'; }");
+                "const inp = this.querySelector('input'); if (inp) { inp.name = 'username'; inp.autocomplete = 'username'; inp.setAttribute('aria-label', 'Username'); }");
 
         PasswordField passwordField = new PasswordField("Password");
         passwordField.setPlaceholder("Masukkan password");
@@ -159,21 +158,26 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         passwordField.setId("login-password");
         passwordField.setValueChangeMode(ValueChangeMode.EAGER);
         passwordField.getElement().executeJs(
-                "const inp = this.querySelector('input'); if (inp) { inp.name = 'password'; inp.autocomplete = 'current-password'; }");
+                "const inp = this.querySelector('input'); if (inp) { inp.name = 'password'; inp.autocomplete = 'current-password'; inp.setAttribute('aria-label', 'Password'); }");
 
         ProgressBar progressBar = new ProgressBar();
         progressBar.setIndeterminate(true);
         progressBar.setVisible(false);
 
-        Button submitBtn = new Button("Masuk ke SopanChat", VaadinIcon.SIGN_IN.create());
+        NativeButton submitBtn = new NativeButton("Masuk ke SopanChat");
         submitBtn.setId("login-submit");
-        submitBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         submitBtn.setWidthFull();
         submitBtn.addClassName("sc-btn-action");
         submitBtn.getElement().setAttribute("type", "submit");
         submitBtn.getStyle()
                 .set(UiHelper.CSS_BG, UiHelper.COLOR_PRIMARY)
+                .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
+                .set(UiHelper.CSS_FONT_WEIGHT, "600")
+                .set(UiHelper.CSS_FONT_SIZE, "0.95rem")
+                .set(UiHelper.CSS_PADDING, "11px 16px")
+                .set(UiHelper.CSS_BORDER, "none")
                 .set(UiHelper.CSS_RADIUS, "8px")
+                .set(UiHelper.CSS_CURSOR, "pointer")
                 .set("margin-top", "8px");
         submitBtn.addClickShortcut(Key.ENTER);
         submitBtn.addClickListener(e -> handleLogin(usernameField, passwordField, progressBar));
@@ -191,8 +195,8 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         note.setMaxWidth("380px");
         note.getStyle()
                 .set("text-align", "center")
-                .set(UiHelper.CSS_FONT_SIZE, "0.76rem")
-                .set(UiHelper.CSS_COLOR, "#64748b")
+                .set(UiHelper.CSS_FONT_SIZE, "0.78rem")
+                .set(UiHelper.CSS_COLOR, "#475569")
                 .set("margin-top", "14px");
 
         right.add(card, note);
