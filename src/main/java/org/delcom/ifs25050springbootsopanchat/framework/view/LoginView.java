@@ -147,17 +147,19 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         usernameField.setPlaceholder("Contoh: 11S25050 atau admin");
         usernameField.setPrefixComponent(VaadinIcon.USER_CARD.create());
         usernameField.setWidthFull();
+        usernameField.setId("login-username");
         usernameField.setValueChangeMode(ValueChangeMode.EAGER);
         usernameField.getElement().executeJs(
-                "const inp = this.querySelector('input'); if (inp) { inp.id = 'username'; inp.name = 'username'; inp.autocomplete = 'username'; }");
+                "const inp = this.querySelector('input'); if (inp) { inp.name = 'username'; inp.autocomplete = 'username'; }");
 
         PasswordField passwordField = new PasswordField("Password");
         passwordField.setPlaceholder("Masukkan password");
         passwordField.setPrefixComponent(VaadinIcon.LOCK.create());
         passwordField.setWidthFull();
+        passwordField.setId("login-password");
         passwordField.setValueChangeMode(ValueChangeMode.EAGER);
         passwordField.getElement().executeJs(
-                "const inp = this.querySelector('input'); if (inp) { inp.id = 'password'; inp.name = 'password'; inp.autocomplete = 'current-password'; }");
+                "const inp = this.querySelector('input'); if (inp) { inp.name = 'password'; inp.autocomplete = 'current-password'; }");
 
         ProgressBar progressBar = new ProgressBar();
         progressBar.setIndeterminate(true);
@@ -198,13 +200,30 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
     }
 
     private void handleLogin(TextField usernameField, PasswordField passwordField, ProgressBar progressBar) {
+        String uVal = usernameField.getValue();
+        String pVal = passwordField.getValue();
+        if (uVal == null || uVal.isBlank() || pVal == null || pVal.isBlank()) {
+            usernameField.getElement().executeJs(
+                    "return (this.querySelector('input')?.value || '') + '\\n' + (document.querySelector('#login-password input')?.value || '');")
+                    .then(String.class, combined -> {
+                        String[] parts = combined != null ? combined.split("\\n", 2) : new String[0];
+                        String domUser = parts.length > 0 ? parts[0] : "";
+                        String domPass = parts.length > 1 ? parts[1] : "";
+                        doAuthenticate(domUser, domPass, progressBar);
+                    });
+            return;
+        }
+        doAuthenticate(uVal, pVal, progressBar);
+    }
+
+    private void doAuthenticate(String username, String password, ProgressBar progressBar) {
         progressBar.setVisible(true);
         try {
-            User user = authUseCase.login(usernameField.getValue(), passwordField.getValue());
+            User user = authUseCase.login(username, password);
             authSession.login(user);
             UI.getCurrent().getPage().executeJs(
                     "document.cookie = 'SOPANCHAT_UID=' + $0 + '; path=/; max-age=604800; SameSite=Lax';"
-                            + "window.location.href = '/';",
+                            + "window.location.assign('/');",
                     String.valueOf(user.getId()));
         } catch (DomainException ex) {
             Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
