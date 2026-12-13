@@ -198,6 +198,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         try {
             User user = authUseCase.login(usernameField.getValue(), passwordField.getValue());
             authSession.login(user);
+            UiHelper.syncAuthCookie(user.getId());
             UI.getCurrent().navigate(DashboardView.class);
         } catch (DomainException ex) {
             Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);

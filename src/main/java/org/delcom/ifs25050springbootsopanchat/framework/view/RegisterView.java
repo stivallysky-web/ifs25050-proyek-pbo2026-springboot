@@ -137,6 +137,7 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
                         tipe.getValue(), prodi.getValue(), kelas.getValue(), asrama.getValue(),
                         kamar.getValue(), kontak.getValue(), dosenWali.getValue());
                 authSession.login(created);
+                UiHelper.syncAuthCookie(created.getId());
                 Notification.show("Pendaftaran berhasil! Selamat datang di SopanChat.", 3000, Notification.Position.TOP_CENTER);
                 UI.getCurrent().navigate(DashboardView.class);
             } catch (DomainException ex) {

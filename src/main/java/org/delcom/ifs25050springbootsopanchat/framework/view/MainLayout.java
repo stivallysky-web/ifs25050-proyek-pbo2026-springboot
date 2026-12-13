@@ -140,6 +140,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         footer.getStyle().set(UiHelper.CSS_PADDING, "14px").set("border-top", "1px solid rgba(255,255,255,0.08)");
         Button logoutBtn = new Button("Keluar", VaadinIcon.SIGN_OUT.create(), e -> {
             authSession.logout();
+            UiHelper.syncAuthCookie(null);
             UI.getCurrent().navigate(LoginView.class);
         });
         logoutBtn.setWidthFull();

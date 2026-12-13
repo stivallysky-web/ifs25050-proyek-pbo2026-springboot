@@ -311,4 +311,19 @@ public final class UiHelper {
         UI.getCurrent().getPage().executeJs("navigator.clipboard.writeText($0);", text);
         Notification.show("Teks pesan berhasil disalin ke clipboard.", 2500, Notification.Position.TOP_CENTER);
     }
+
+    public static void syncAuthCookie(Integer userId) {
+        UI ui = UI.getCurrent();
+        if (ui == null) {
+            return;
+        }
+        if (userId != null) {
+            ui.getPage().executeJs(
+                    "document.cookie = 'SOPANCHAT_UID=' + } + '; path=/; max-age=604800; SameSite=Lax';",
+                    String.valueOf(userId));
+        } else {
+            ui.getPage().executeJs(
+                    "document.cookie = 'SOPANCHAT_UID=; path=/; max-age=0; SameSite=Lax';");
+        }
+    }
 }
