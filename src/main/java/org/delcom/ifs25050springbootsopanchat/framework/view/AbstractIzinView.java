@@ -47,7 +47,7 @@ public abstract class AbstractIzinView extends VerticalLayout implements BeforeE
         setSpacing(true);
         addClassName("sc-page-enter");
         getElement().setAttribute("role", "main");
-        getStyle().set("max-width", "1140px").set("margin", "0 auto");
+        getStyle().set("max-width", "1140px").set(UiHelper.CSS_MARGIN, "0 auto");
     }
 
     @Override
@@ -80,9 +80,9 @@ public abstract class AbstractIzinView extends VerticalLayout implements BeforeE
 
     protected HorizontalLayout buildPageHeader(String title, String subtitle, String pillText, String pillBg, String pillFg) {
         H2 h2 = new H2(title);
-        h2.getStyle().set("margin", "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK).set(UiHelper.CSS_FONT_SIZE, "1.45rem");
+        h2.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK).set(UiHelper.CSS_FONT_SIZE, "1.45rem");
         Paragraph p = new Paragraph(subtitle);
-        p.getStyle().set("margin", "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.88rem");
+        p.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.88rem");
         VerticalLayout left = new VerticalLayout(h2, p);
         left.setPadding(false);
         left.setSpacing(false);
@@ -92,7 +92,7 @@ public abstract class AbstractIzinView extends VerticalLayout implements BeforeE
         header.setWidthFull();
         header.expand(left);
         header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
-        header.getStyle().set("flex-wrap", "wrap");
+        header.getStyle().set(UiHelper.CSS_FLEX_WRAP, "wrap");
         return header;
     }
 
@@ -101,7 +101,7 @@ public abstract class AbstractIzinView extends VerticalLayout implements BeforeE
         sidePanel.getElement().getStyle().set("flex", "1 1 280px");
         HorizontalLayout row = new HorizontalLayout(mainForm, sidePanel);
         row.setWidthFull();
-        row.getStyle().set("gap", "20px").set("flex-wrap", "wrap").set("align-items", "flex-start");
+        row.getStyle().set("gap", "20px").set(UiHelper.CSS_FLEX_WRAP, "wrap").set("align-items", "flex-start");
         return row;
     }
 
@@ -110,7 +110,7 @@ public abstract class AbstractIzinView extends VerticalLayout implements BeforeE
         end.getElement().getStyle().set("flex", "1 1 220px");
         HorizontalLayout row = new HorizontalLayout(start, end);
         row.setWidthFull();
-        row.getStyle().set("flex-wrap", "wrap");
+        row.getStyle().set(UiHelper.CSS_FLEX_WRAP, "wrap");
         return row;
     }
 

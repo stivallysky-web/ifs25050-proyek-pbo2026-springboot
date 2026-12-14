@@ -63,7 +63,7 @@ public class IzinKolaboratifView extends AbstractIzinView {
         Button submit = new Button("Generate Pesan ke BAAK", VaadinIcon.MAGIC.create());
         submit.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         submit.setWidthFull();
-        submit.getStyle().set(UiHelper.CSS_BG, "#0d9488");
+        submit.getStyle().set(UiHelper.CSS_BG, UiHelper.COLOR_TEAL);
         submit.addClickListener(e -> {
             String fullKeperluan = namaKegiatan.getValue().isBlank()
                     ? rincian.getValue()
@@ -80,12 +80,12 @@ public class IzinKolaboratifView extends AbstractIzinView {
                 UiHelper.createInfoSidebarCard("Penerima pesan", VaadinIcon.INSTITUTION, List.of(
                         "BAAK Institut Teknologi Del",
                         "Gunakan formulir ini jika Anda perwakilan kelas atau panitia yang mengajukan izin kolaboratif melalui CIS."),
-                        UiHelper.COLOR_WHITE, "#0d9488"),
+                        UiHelper.COLOR_WHITE, UiHelper.COLOR_TEAL),
                 UiHelper.createInfoSidebarCard("Yang perlu disiapkan", VaadinIcon.LIST, List.of(
                         "- Nama kegiatan dan penanggung jawab.",
                         "- Lokasi serta waktu pelaksanaan.",
                         "- Rincian keperluan kolaboratif."),
-                        "#f0fdfa", "#0d9488"));
+                        "#f0fdfa", UiHelper.COLOR_TEAL));
         side.setPadding(false);
         side.setSpacing(true);
 

@@ -40,7 +40,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         setSpacing(true);
         addClassName("sc-page-enter");
         getElement().setAttribute("role", "main");
-        getStyle().set("max-width", "1240px").set("margin", "0 auto");
+        getStyle().set("max-width", "1240px").set(UiHelper.CSS_MARGIN, "0 auto");
     }
 
     @Override
@@ -70,14 +70,14 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
 
     private HorizontalLayout buildHeroBanner(User user) {
         Span greet = new Span("SELAMAT DATANG");
-        greet.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.75rem").set("letter-spacing", "0.08em").set("opacity", "0.85");
+        greet.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.75rem").set("letter-spacing", "0.08em").set(UiHelper.CSS_OPACITY, "0.85");
 
         H2 name = new H2(user.getFullName());
-        name.getStyle().set("margin", "4px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.75rem");
+        name.getStyle().set(UiHelper.CSS_MARGIN, "4px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.75rem");
 
         Paragraph sub = new Paragraph("Jalur " + user.getTipeMahasiswa().getLabel()
                 + " aktif - pesan keasramaan langsung diarahkan ke " + UiHelper.describeAsramaRoute(user) + ".");
-        sub.getStyle().set("margin", "0 0 14px 0").set("opacity", "0.92").set(UiHelper.CSS_FONT_SIZE, "0.9rem");
+        sub.getStyle().set(UiHelper.CSS_MARGIN, "0 0 14px 0").set(UiHelper.CSS_OPACITY, "0.92").set(UiHelper.CSS_FONT_SIZE, "0.9rem");
 
         Button createBtn = new Button("+ Buat izin baru", e -> UI.getCurrent().navigate("izin/keluar"));
         createBtn.addClassName("sc-btn-action");
@@ -87,7 +87,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                 .set(UiHelper.CSS_FONT_WEIGHT, "600")
                 .set(UiHelper.CSS_RADIUS, "8px");
 
-        Button historyBtn = new Button("Lihat riwayat", VaadinIcon.CLOCK.create(), e -> UI.getCurrent().navigate("riwayat"));
+        Button historyBtn = new Button("Lihat riwayat", VaadinIcon.CLOCK.create(), e -> UI.getCurrent().navigate(UiHelper.ROUTE_RIWAYAT));
         historyBtn.addClassName("sc-btn-action");
         historyBtn.getStyle()
                 .set(UiHelper.CSS_BG, "rgba(255,255,255,0.16)")
@@ -99,11 +99,11 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         left.setSpacing(false);
 
         Span statusTitle = new Span("STATUS AI");
-        statusTitle.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.7rem").set("opacity", "0.8");
+        statusTitle.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.7rem").set(UiHelper.CSS_OPACITY, "0.8");
         Span statusMain = new Span("AI Generator aktif");
         statusMain.getStyle().set(UiHelper.CSS_FONT_WEIGHT, "700").set(UiHelper.CSS_COLOR, "#6ee7b7");
         Span statusDesc = new Span("Pesan disusun otomatis, baku, dan siap kirim ke WhatsApp.");
-        statusDesc.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.78rem").set("opacity", "0.85");
+        statusDesc.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.78rem").set(UiHelper.CSS_OPACITY, "0.85");
 
         VerticalLayout aiCard = new VerticalLayout(statusTitle, statusMain, statusDesc);
         aiCard.setWidth("245px");
@@ -208,9 +208,9 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
 
         H3 heading = new H3(title);
-        heading.getStyle().set("margin", "8px 0 4px 0").set(UiHelper.CSS_FONT_SIZE, "1rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        heading.getStyle().set(UiHelper.CSS_MARGIN, "8px 0 4px 0").set(UiHelper.CSS_FONT_SIZE, "1rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph p = new Paragraph(desc);
-        p.getStyle().set("margin", "0 0 10px 0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
+        p.getStyle().set(UiHelper.CSS_MARGIN, "0 0 10px 0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
 
         Button linkBtn = new Button("Buat pesan ->", e -> UI.getCurrent().navigate(route));
         linkBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
@@ -237,7 +237,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                 .set(UiHelper.CSS_PADDING, "22px");
 
         H3 heading = new H3("Tips pesan sopan");
-        heading.getStyle().set("margin", "0 0 10px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1rem");
+        heading.getStyle().set(UiHelper.CSS_MARGIN, "0 0 10px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1rem");
         card.add(heading,
                 tipLine("Sebutkan identitas dan tujuan dengan jelas."),
                 tipLine("Gunakan waktu dan tempat yang spesifik."),
@@ -247,14 +247,14 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
 
     private Paragraph tipLine(String text) {
         Paragraph p = new Paragraph("v  " + text);
-        p.getStyle().set("margin", "6px 0 0 0").set(UiHelper.CSS_FONT_SIZE, "0.85rem").set(UiHelper.CSS_COLOR, "#cbd5e1");
+        p.getStyle().set(UiHelper.CSS_MARGIN, "6px 0 0 0").set(UiHelper.CSS_FONT_SIZE, "0.85rem").set(UiHelper.CSS_COLOR, "#cbd5e1");
         return p;
     }
 
     private VerticalLayout buildRecentSection(List<PengajuanIzin> all) {
         H3 heading = new H3("Aktivitas Terbaru");
-        heading.getStyle().set("margin", "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
-        Button seeAll = new Button("Lihat semua ->", e -> UI.getCurrent().navigate("riwayat"));
+        heading.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        Button seeAll = new Button("Lihat semua ->", e -> UI.getCurrent().navigate(UiHelper.ROUTE_RIWAYAT));
         seeAll.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
 
         HorizontalLayout header = new HorizontalLayout(heading, seeAll);
@@ -281,7 +281,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                         .set(UiHelper.CSS_PADDING, "8px 6px")
                         .set("border-bottom", "1px solid #f1f5f9")
                         .set(UiHelper.CSS_CURSOR, "pointer");
-                row.addClickListener(e -> UI.getCurrent().navigate("riwayat"));
+                row.addClickListener(e -> UI.getCurrent().navigate(UiHelper.ROUTE_RIWAYAT));
                 list.add(row);
             });
         }

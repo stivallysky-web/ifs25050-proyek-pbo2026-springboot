@@ -39,7 +39,7 @@ public class AdminUsersView extends VerticalLayout implements BeforeEnterObserve
         setSpacing(true);
         addClassName("sc-page-enter");
         getElement().setAttribute("role", "main");
-        getStyle().set("max-width", "1200px").set("margin", "0 auto");
+        getStyle().set("max-width", "1200px").set(UiHelper.CSS_MARGIN, "0 auto");
 
         configureGrid();
     }
@@ -81,9 +81,9 @@ public class AdminUsersView extends VerticalLayout implements BeforeEnterObserve
         List<User> allUsers = authUseCase.listAllUsers();
 
         H2 title = new H2("Manajemen Pengguna Terdaftar");
-        title.getStyle().set("margin", "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        title.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph sub = new Paragraph("Daftar seluruh akun mahasiswa dan administrator SopanChat IT Del.");
-        sub.getStyle().set("margin", "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.88rem");
+        sub.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.88rem");
         VerticalLayout titleBox = new VerticalLayout(title, sub);
         titleBox.setPadding(false);
         titleBox.setSpacing(false);

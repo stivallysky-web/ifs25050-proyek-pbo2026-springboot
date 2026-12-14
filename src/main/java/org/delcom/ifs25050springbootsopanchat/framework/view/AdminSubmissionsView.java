@@ -45,7 +45,7 @@ public class AdminSubmissionsView extends VerticalLayout implements BeforeEnterO
         setSpacing(true);
         addClassName("sc-page-enter");
         getElement().setAttribute("role", "main");
-        getStyle().set("max-width", "1240px").set("margin", "0 auto");
+        getStyle().set("max-width", "1240px").set(UiHelper.CSS_MARGIN, "0 auto");
 
         configureGrid();
     }
@@ -61,8 +61,15 @@ public class AdminSubmissionsView extends VerticalLayout implements BeforeEnterO
         grid.addColumn(PengajuanPresenter::formatJadwal).setHeader("Jadwal").setAutoWidth(true);
         grid.addComponentColumn(i -> {
             StatusIzin st = i.getStatus();
-            String bg = st == StatusIzin.DISETUJUI ? "#dcfce7" : (st == StatusIzin.DIAJUKAN ? "#fef3c7" : "#f1f5f9");
-            String fg = st == StatusIzin.DISETUJUI ? "#166534" : (st == StatusIzin.DIAJUKAN ? "#b45309" : "#475569");
+            String bg = "#f1f5f9";
+            String fg = "#475569";
+            if (st == StatusIzin.DISETUJUI) {
+                bg = "#dcfce7";
+                fg = "#166534";
+            } else if (st == StatusIzin.DIAJUKAN) {
+                bg = "#fef3c7";
+                fg = "#b45309";
+            }
             return UiHelper.createPill(st.name(), bg, fg);
         }).setHeader("Status").setAutoWidth(true);
         grid.addComponentColumn(i -> {
@@ -94,9 +101,9 @@ public class AdminSubmissionsView extends VerticalLayout implements BeforeEnterO
         List<PengajuanIzin> all = pengajuanUseCase.listAllNewestFirst();
 
         H2 title = new H2("Riwayat Seluruh Pengajuan Izin");
-        title.getStyle().set("margin", "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        title.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph sub = new Paragraph("Pantau semua pengajuan perizinan mahasiswa beserta lampiran bukti dari seluruh akun.");
-        sub.getStyle().set("margin", "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.88rem");
+        sub.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.88rem");
         VerticalLayout titleBox = new VerticalLayout(title, sub);
         titleBox.setPadding(false);
         titleBox.setSpacing(false);

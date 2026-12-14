@@ -59,7 +59,7 @@ public class IzinBermalamView extends AbstractIzinView {
         Button submit = new Button("Generate Pesan Izin Bermalam", VaadinIcon.MAGIC.create());
         submit.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         submit.setWidthFull();
-        submit.getStyle().set(UiHelper.CSS_BG, "#4f46e5");
+        submit.getStyle().set(UiHelper.CSS_BG, UiHelper.COLOR_INDIGO);
         submit.addClickListener(e -> submitAndGenerate(
                 user, JenisIzin.BERMALAM, keperluan.getValue(), tujuan.getValue(), "",
                 berangkat.getValue(), kembali.getValue(), false, null,
@@ -72,10 +72,10 @@ public class IzinBermalamView extends AbstractIzinView {
                 UiHelper.createInfoSidebarCard("Penerima pesan", VaadinIcon.USERS, List.of(
                         "Asrama: " + UiHelper.describeAsramaRoute(user),
                         "Dosen Wali: " + (user.getNamaDosenWali() != null && !user.getNamaDosenWali().isBlank() ? user.getNamaDosenWali() : "Dosen Wali")),
-                        UiHelper.COLOR_WHITE, "#4f46e5"),
+                        UiHelper.COLOR_WHITE, UiHelper.COLOR_INDIGO),
                 UiHelper.createInfoSidebarCard("Perhatian", VaadinIcon.INFO_CIRCLE, List.of(
                         "Pastikan IB sudah diajukan di CIS IT Del. Sertakan tujuan yang jelas dan waktu kembali agar pihak asrama dapat memantau dengan baik."),
-                        "#eef2ff", "#4f46e5"));
+                        "#eef2ff", UiHelper.COLOR_INDIGO));
         side.setPadding(false);
         side.setSpacing(true);
 

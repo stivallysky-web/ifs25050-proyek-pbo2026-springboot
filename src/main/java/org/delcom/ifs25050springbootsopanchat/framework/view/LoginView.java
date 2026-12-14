@@ -1,11 +1,12 @@
 package org.delcom.ifs25050springbootsopanchat.framework.view;
 
-import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.ClientCallable;
+import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -14,10 +15,6 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.progressbar.ProgressBar;
-import com.vaadin.flow.component.textfield.PasswordField;
-import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
@@ -43,9 +40,39 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         setPadding(false);
         setSpacing(false);
         getElement().setAttribute("role", "main");
-        getStyle().set("min-height", "100vh").set("flex-wrap", "wrap");
+        getStyle().set(UiHelper.CSS_MIN_HEIGHT, UiHelper.VAL_100VH).set(UiHelper.CSS_FLEX_WRAP, "wrap");
 
         add(buildLeftPanel(), buildRightPanel());
+    }
+
+    @Override
+    protected void onAttach(AttachEvent attachEvent) {
+        super.onAttach(attachEvent);
+        getElement().executeJs(
+                "const form = document.getElementById('sc-login-form');"
+                        + "if (form && !form.dataset.bound) {"
+                        + "  form.dataset.bound = '1';"
+                        + "  form.addEventListener('submit', (e) => {"
+                        + "    e.preventDefault();"
+                        + "    const u = document.getElementById('username')?.value || '';"
+                        + "    const p = document.getElementById('password')?.value || '';"
+                        + "    this.$server.submitLogin(u, p);"
+                        + "  });"
+                        + "}");
+    }
+
+    @ClientCallable
+    public void submitLogin(String username, String password) {
+        try {
+            User user = authUseCase.login(username, password);
+            authSession.login(user);
+            UI.getCurrent().getPage().executeJs(
+                    "document.cookie = 'SOPANCHAT_UID=' + $0 + '; path=/; max-age=604800; SameSite=Lax';"
+                            + "window.location.assign('/');",
+                    String.valueOf(user.getId()));
+        } catch (DomainException ex) {
+            Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
+        }
     }
 
     private VerticalLayout buildLeftPanel() {
@@ -54,7 +81,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         left.setJustifyContentMode(JustifyContentMode.BETWEEN);
         left.getStyle()
                 .set("flex", "1 1 420px")
-                .set("min-height", "100vh")
+                .set(UiHelper.CSS_MIN_HEIGHT, UiHelper.VAL_100VH)
                 .set(UiHelper.CSS_PADDING, "40px 48px")
                 .set(UiHelper.CSS_BG, "linear-gradient(155deg, #0b2d48 0%, #0d4f73 55%, #0e6f8c 100%)")
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE);
@@ -67,12 +94,12 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
                 .set(UiHelper.CSS_COLOR, "#0b2d48")
                 .set(UiHelper.CSS_FONT_WEIGHT, "800")
                 .set(UiHelper.CSS_DISPLAY, "flex")
-                .set("align-items", "center").set("justify-content", "center");
+                .set("align-items", UiHelper.VAL_CENTER).set("justify-content", UiHelper.VAL_CENTER);
 
         Span brandTitle = new Span("SopanChat IT Del");
         brandTitle.getStyle().set(UiHelper.CSS_FONT_WEIGHT, "700").set(UiHelper.CSS_FONT_SIZE, "1.1rem");
         Span brandSub = new Span("Asisten Izin CIS Institut Teknologi Del");
-        brandSub.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.85rem").set("opacity", "0.92");
+        brandSub.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.85rem").set(UiHelper.CSS_OPACITY, "0.92");
         VerticalLayout brandText = new VerticalLayout(brandTitle, brandSub);
         brandText.setPadding(false);
         brandText.setSpacing(false);
@@ -91,11 +118,11 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
                 .set(UiHelper.CSS_FONT_SIZE, "2rem")
                 .set("line-height", "1.25")
-                .set("margin", "12px 0 8px 0");
+                .set(UiHelper.CSS_MARGIN, "12px 0 8px 0");
 
         Paragraph desc = new Paragraph(
                 "Kelola izin sakit, izin keluar, izin bermalam, izin kolaboratif, dan izin ruangan dalam satu tempat - lengkap dengan draf WhatsApp sesuai hierarki CIS IT Del.");
-        desc.getStyle().set("opacity", "0.95").set(UiHelper.CSS_FONT_SIZE, "0.92rem").set("margin", "0 0 12px 0");
+        desc.getStyle().set(UiHelper.CSS_OPACITY, "0.95").set(UiHelper.CSS_FONT_SIZE, "0.92rem").set(UiHelper.CSS_MARGIN, "0 0 12px 0");
 
         hero.add(aiBadge, headline, desc,
                 checkItem("Bahasa Indonesia baku dan formal"),
@@ -103,7 +130,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
                 checkItem("Riwayat tersimpan dan siap disalin"));
 
         Span footer = new Span("Proyek PBO 2026 - Institut Teknologi Del");
-        footer.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.82rem").set("opacity", "0.88");
+        footer.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.82rem").set(UiHelper.CSS_OPACITY, "0.88");
 
         left.add(brandRow, hero, footer);
         return left;
@@ -114,7 +141,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         check.setSize("16px");
         check.setColor("#34d399");
         Span label = new Span(text);
-        label.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.88rem").set("opacity", "0.98");
+        label.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.88rem").set(UiHelper.CSS_OPACITY, "0.98");
         HorizontalLayout row = new HorizontalLayout(check, label);
         row.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         row.setSpacing(true);
@@ -127,7 +154,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         right.setJustifyContentMode(JustifyContentMode.CENTER);
         right.getStyle()
                 .set("flex", "1 1 420px")
-                .set("min-height", "100vh")
+                .set(UiHelper.CSS_MIN_HEIGHT, UiHelper.VAL_100VH)
                 .set(UiHelper.CSS_BG, "#f1f5f9")
                 .set(UiHelper.CSS_PADDING, "32px");
 
@@ -137,103 +164,51 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         card.getStyle().set(UiHelper.CSS_PADDING, "30px");
 
         H2 title = new H2("Masuk ke akun");
-        title.getStyle().set("margin", "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        title.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph subtitle = new Paragraph("Gunakan NIM / username dan password yang terdaftar.");
-        subtitle.getStyle().set("margin", "4px 0 14px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED)
+        subtitle.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 14px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED)
                 .set(UiHelper.CSS_FONT_SIZE, "0.88rem");
 
-        TextField usernameField = new TextField("NIM Mahasiswa / Username");
-        usernameField.setPlaceholder("Contoh: 11S25050 atau admin");
-        usernameField.setPrefixComponent(VaadinIcon.USER_CARD.create());
-        usernameField.setWidthFull();
-        usernameField.setId("login-username");
-        usernameField.setValueChangeMode(ValueChangeMode.EAGER);
-        usernameField.getElement().executeJs(
-                "const inp = this.querySelector('input'); if (inp) { inp.name = 'username'; inp.autocomplete = 'username'; inp.setAttribute('aria-label', 'Username'); }");
-
-        PasswordField passwordField = new PasswordField("Password");
-        passwordField.setPlaceholder("Masukkan password");
-        passwordField.setPrefixComponent(VaadinIcon.LOCK.create());
-        passwordField.setWidthFull();
-        passwordField.setId("login-password");
-        passwordField.setValueChangeMode(ValueChangeMode.EAGER);
-        passwordField.getElement().executeJs(
-                "const inp = this.querySelector('input'); if (inp) { inp.name = 'password'; inp.autocomplete = 'current-password'; inp.setAttribute('aria-label', 'Password'); }");
-
-        ProgressBar progressBar = new ProgressBar();
-        progressBar.setIndeterminate(true);
-        progressBar.setVisible(false);
-
-        NativeButton submitBtn = new NativeButton("Masuk ke SopanChat");
-        submitBtn.setId("login-submit");
-        submitBtn.setWidthFull();
-        submitBtn.addClassName("sc-btn-action");
-        submitBtn.getElement().setAttribute("type", "submit");
-        submitBtn.getStyle()
-                .set(UiHelper.CSS_BG, UiHelper.COLOR_PRIMARY)
-                .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
-                .set(UiHelper.CSS_FONT_WEIGHT, "600")
-                .set(UiHelper.CSS_FONT_SIZE, "0.95rem")
-                .set(UiHelper.CSS_PADDING, "11px 16px")
-                .set(UiHelper.CSS_BORDER, "none")
-                .set(UiHelper.CSS_RADIUS, "8px")
-                .set(UiHelper.CSS_CURSOR, "pointer")
-                .set("margin-top", "8px");
-        submitBtn.addClickShortcut(Key.ENTER);
-        submitBtn.addClickListener(e -> handleLogin(usernameField, passwordField, progressBar));
+        Html nativeForm = new Html("""
+                <form id="sc-login-form" style="display:flex;flex-direction:column;gap:14px;width:100%;">
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    <label for="username" style="font-size:0.85rem;font-weight:600;color:#1e293b;">NIM Mahasiswa / Username</label>
+                    <input id="username" name="username" type="text" autocomplete="username" required
+                           placeholder="Contoh: 11S25050 atau admin"
+                           style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:0.92rem;color:#0f172a;" />
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    <label for="password" style="font-size:0.85rem;font-weight:600;color:#1e293b;">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required
+                           placeholder="Masukkan password"
+                           style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:0.92rem;color:#0f172a;" />
+                  </div>
+                  <button id="login-submit" type="submit" class="sc-btn-action"
+                          style="width:100%;padding:11px 16px;margin-top:4px;background:#0369a1;color:#ffffff;font-weight:600;font-size:0.95rem;border:none;border-radius:8px;cursor:pointer;">
+                    Masuk ke SopanChat
+                  </button>
+                </form>
+                """);
 
         RouterLink registerLink = new RouterLink("Daftar sebagai mahasiswa", RegisterView.class);
         registerLink.getStyle().set(UiHelper.CSS_COLOR, UiHelper.COLOR_PRIMARY).set(UiHelper.CSS_FONT_WEIGHT, "600");
         Span regPrompt = new Span("Belum memiliki akun? ");
         regPrompt.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.85rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
         Div regRow = new Div(regPrompt, registerLink);
-        regRow.getStyle().set("text-align", "center").set("width", "100%").set("margin-top", "10px");
+        regRow.getStyle().set("text-align", UiHelper.VAL_CENTER).set("width", "100%").set(UiHelper.CSS_MARGIN_TOP, "10px");
 
-        card.add(title, subtitle, usernameField, passwordField, progressBar, submitBtn, regRow);
+        card.add(title, subtitle, nativeForm, regRow);
 
         Paragraph note = new Paragraph("Dengan masuk, Anda menyetujui penggunaan data profil untuk menyusun draf pesan perizinan.");
         note.setMaxWidth("380px");
         note.getStyle()
-                .set("text-align", "center")
+                .set("text-align", UiHelper.VAL_CENTER)
                 .set(UiHelper.CSS_FONT_SIZE, "0.78rem")
                 .set(UiHelper.CSS_COLOR, "#475569")
-                .set("margin-top", "14px");
+                .set(UiHelper.CSS_MARGIN_TOP, "14px");
 
         right.add(card, note);
         return right;
-    }
-
-    private void handleLogin(TextField usernameField, PasswordField passwordField, ProgressBar progressBar) {
-        String uVal = usernameField.getValue();
-        String pVal = passwordField.getValue();
-        if (uVal == null || uVal.isBlank() || pVal == null || pVal.isBlank()) {
-            usernameField.getElement().executeJs(
-                    "return (this.querySelector('input')?.value || '') + '\\n' + (document.querySelector('#login-password input')?.value || '');")
-                    .then(String.class, combined -> {
-                        String[] parts = combined != null ? combined.split("\\n", 2) : new String[0];
-                        String domUser = parts.length > 0 ? parts[0] : "";
-                        String domPass = parts.length > 1 ? parts[1] : "";
-                        doAuthenticate(domUser, domPass, progressBar);
-                    });
-            return;
-        }
-        doAuthenticate(uVal, pVal, progressBar);
-    }
-
-    private void doAuthenticate(String username, String password, ProgressBar progressBar) {
-        progressBar.setVisible(true);
-        try {
-            User user = authUseCase.login(username, password);
-            authSession.login(user);
-            UI.getCurrent().getPage().executeJs(
-                    "document.cookie = 'SOPANCHAT_UID=' + $0 + '; path=/; max-age=604800; SameSite=Lax';"
-                            + "window.location.assign('/');",
-                    String.valueOf(user.getId()));
-        } catch (DomainException ex) {
-            Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
-        } finally {
-            progressBar.setVisible(false);
-        }
     }
 
     @Override

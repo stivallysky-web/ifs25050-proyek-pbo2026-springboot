@@ -43,7 +43,7 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
         setPadding(false);
         setSpacing(false);
         getElement().setAttribute("role", "main");
-        getStyle().set("min-height", "100vh").set("flex-wrap", "wrap");
+        getStyle().set(UiHelper.CSS_MIN_HEIGHT, UiHelper.VAL_100VH).set("flex-wrap", "wrap");
 
         add(buildBrandSide(), buildFormSide());
     }
@@ -53,7 +53,7 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
         left.setJustifyContentMode(JustifyContentMode.BETWEEN);
         left.getStyle()
                 .set("flex", "1 1 360px")
-                .set("min-height", "100vh")
+                .set(UiHelper.CSS_MIN_HEIGHT, UiHelper.VAL_100VH)
                 .set(UiHelper.CSS_PADDING, "40px 44px")
                 .set(UiHelper.CSS_BG, "linear-gradient(155deg, #0b2d48 0%, #0d4f73 55%, #0e6f8c 100%)")
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE);
@@ -61,7 +61,7 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
         Span badge = UiHelper.createPill("Registrasi Mahasiswa IT Del", "rgba(255,255,255,0.16)", UiHelper.COLOR_WHITE);
         H1 title = new H1("Lengkapi profil keasramaan Anda sekali saja.");
         title.getStyle().set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.85rem")
-                .set("line-height", "1.25").set("margin", "14px 0 10px 0");
+                .set("line-height", "1.25").set(UiHelper.CSS_MARGIN, "14px 0 10px 0");
         Paragraph desc = new Paragraph(
                 "Data NIM, Program Studi, Asrama, Pembina Asrama, dan Dosen Wali otomatis disisipkan ke setiap draf pesan perizinan CIS IT Del.");
         desc.getStyle().set("opacity", "0.9").set(UiHelper.CSS_FONT_SIZE, "0.9rem");
@@ -83,7 +83,7 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
         right.setJustifyContentMode(JustifyContentMode.CENTER);
         right.getStyle()
                 .set("flex", "2 1 540px")
-                .set("min-height", "100vh")
+                .set(UiHelper.CSS_MIN_HEIGHT, UiHelper.VAL_100VH)
                 .set(UiHelper.CSS_BG, "#f1f5f9")
                 .set(UiHelper.CSS_PADDING, "28px");
 
@@ -92,9 +92,9 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
         card.addClassName("sc-page-enter");
 
         H2 heading = new H2("Daftar Akun Mahasiswa");
-        heading.getStyle().set("margin", "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        heading.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph sub = new Paragraph("Isi identitas akademik dan kontak keasramaan untuk mulai membuat draf izin.");
-        sub.getStyle().set("margin", "2px 0 8px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.86rem");
+        sub.getStyle().set(UiHelper.CSS_MARGIN, "2px 0 8px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.86rem");
 
         TextField nim = new TextField("NIM / Username *");
         nim.setPlaceholder("Contoh: 11S25050");

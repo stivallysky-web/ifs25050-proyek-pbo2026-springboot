@@ -68,7 +68,7 @@ public class IzinSakitView extends AbstractIzinView {
 
         add(buildPageHeader("Izin Sakit & Tindak Lanjut Klinik IT Del",
                 "Pilih tahap perizinan sesuai kondisi Anda saat ini.",
-                "Kategori: Izin Sakit", "#ffe4e6", "#be123c"),
+                "Kategori: Izin Sakit", UiHelper.COLOR_ROSE_BG, "#be123c"),
                 routeBanner, cards, resultBox);
     }
 
@@ -79,9 +79,9 @@ public class IzinSakitView extends AbstractIzinView {
 
         Span step = UiHelper.createPill("TAHAP 1", "#fef3c7", "#b45309");
         H3 heading = new H3("Laporan Sakit Awal");
-        heading.getStyle().set("margin", "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        heading.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph desc = new Paragraph("Untuk kondisi sakit yang baru dirasakan dan belum memiliki surat klinik.");
-        desc.getStyle().set("margin", "0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
+        desc.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
 
         HorizontalLayout top = new HorizontalLayout(
                 UiHelper.createIconBox(VaadinIcon.DOCTOR, "#fef3c7", "#b45309"),
@@ -128,14 +128,14 @@ public class IzinSakitView extends AbstractIzinView {
         card.setWidth(null);
         card.getStyle().set("flex", "1 1 420px").set("border-top", "4px solid #e11d48");
 
-        Span step = UiHelper.createPill("TAHAP 2 - SURAT KLINIK", "#ffe4e6", "#be123c");
+        Span step = UiHelper.createPill("TAHAP 2 - SURAT KLINIK", UiHelper.COLOR_ROSE_BG, "#be123c");
         H3 heading = new H3("Upload Surat Sakit Klinik Del");
-        heading.getStyle().set("margin", "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        heading.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph desc = new Paragraph("Unggah Surat Keterangan Sakit resmi dari Klinik Del untuk melengkapi izin.");
-        desc.getStyle().set("margin", "0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
+        desc.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
 
         HorizontalLayout top = new HorizontalLayout(
-                UiHelper.createIconBox(VaadinIcon.FILE_TEXT, "#ffe4e6", "#e11d48"),
+                UiHelper.createIconBox(VaadinIcon.FILE_TEXT, UiHelper.COLOR_ROSE_BG, "#e11d48"),
                 new VerticalLayout(step, heading, desc));
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
 

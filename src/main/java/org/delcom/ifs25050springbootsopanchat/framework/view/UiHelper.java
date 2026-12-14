@@ -23,6 +23,17 @@ import org.delcom.ifs25050springbootsopanchat.domain.entity.User;
 import java.util.List;
 
 public final class UiHelper {
+    public static final String VAL_CENTER = "center";
+    public static final String VAL_100VH = "100vh";
+    public static final String CSS_MARGIN = "margin";
+    public static final String CSS_MARGIN_TOP = "margin-top";
+    public static final String CSS_MIN_HEIGHT = "min-height";
+    public static final String CSS_FLEX_WRAP = "flex-wrap";
+    public static final String CSS_OPACITY = "opacity";
+    public static final String ROUTE_RIWAYAT = "riwayat";
+    public static final String COLOR_INDIGO = "#4f46e5";
+    public static final String COLOR_TEAL = "#0d9488";
+    public static final String COLOR_ROSE_BG = "#ffe4e6";
     public static final String CSS_BG = "background";
     public static final String CSS_COLOR = "color";
     public static final String CSS_PADDING = "padding";
@@ -183,8 +194,8 @@ public final class UiHelper {
                 .set(CSS_RADIUS, "10px")
                 .set(CSS_BG, bg)
                 .set(CSS_DISPLAY, "flex")
-                .set("align-items", "center")
-                .set("justify-content", "center")
+                .set("align-items", VAL_CENTER)
+                .set("justify-content", VAL_CENTER)
                 .set("flex-shrink", "0");
         return box;
     }
@@ -216,8 +227,8 @@ public final class UiHelper {
                 .set(CSS_COLOR, fg)
                 .set(CSS_FONT_WEIGHT, "700")
                 .set(CSS_DISPLAY, "flex")
-                .set("align-items", "center")
-                .set("justify-content", "center")
+                .set("align-items", VAL_CENTER)
+                .set("justify-content", VAL_CENTER)
                 .set("flex-shrink", "0");
         return circle;
     }

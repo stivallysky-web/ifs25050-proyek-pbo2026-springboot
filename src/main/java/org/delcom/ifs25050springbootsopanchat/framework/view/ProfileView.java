@@ -47,7 +47,7 @@ public class ProfileView extends VerticalLayout implements BeforeEnterObserver {
         setWidthFull();
         setPadding(true);
         getElement().setAttribute("role", "main");
-        getStyle().set("max-width", "1140px").set("margin", "0 auto");
+        getStyle().set("max-width", "1140px").set(UiHelper.CSS_MARGIN, "0 auto");
     }
 
     @Override
@@ -95,7 +95,7 @@ public class ProfileView extends VerticalLayout implements BeforeEnterObserver {
         }
 
         H2 name = new H2(user.getFullName());
-        name.getStyle().set("margin", "12px 0 2px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.2rem");
+        name.getStyle().set(UiHelper.CSS_MARGIN, "12px 0 2px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.2rem");
         Span nim = new Span(user.getUsername());
         nim.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.84rem").set("opacity", "0.85").set("margin-bottom", "10px");
         Span badge = UiHelper.createPill(user.getTipeMahasiswa().getLabel().toUpperCase(), "rgba(16,185,129,0.22)", "#6ee7b7");
@@ -150,9 +150,9 @@ public class ProfileView extends VerticalLayout implements BeforeEnterObserver {
     private VerticalLayout buildProfileFormCard(User user) {
         VerticalLayout card = UiHelper.createCard();
         H3 heading = new H3("Profil & Kontak Keasramaan");
-        heading.getStyle().set("margin", "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        heading.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph sub = new Paragraph("Perbarui data kamar, Pembina Asrama, atau Abang/Kakak Asuh di sini.");
-        sub.getStyle().set("margin", "0 0 8px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.85rem");
+        sub.getStyle().set(UiHelper.CSS_MARGIN, "0 0 8px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.85rem");
 
         TextField fullName = new TextField("Nama Lengkap", safe(user.getFullName()), "");
         ComboBox<TipeMahasiswa> tipe = new ComboBox<>("Kategori Mahasiswa");
@@ -204,9 +204,9 @@ public class ProfileView extends VerticalLayout implements BeforeEnterObserver {
     private VerticalLayout buildPasswordCard(User user) {
         VerticalLayout card = UiHelper.createCard();
         H3 heading = new H3("Keamanan Akun");
-        heading.getStyle().set("margin", "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
+        heading.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph sub = new Paragraph("Ganti password secara berkala agar akun tetap aman.");
-        sub.getStyle().set("margin", "0 0 8px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.85rem");
+        sub.getStyle().set(UiHelper.CSS_MARGIN, "0 0 8px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.85rem");
 
         PasswordField newPass = new PasswordField("Password Baru");
         PasswordField confirmPass = new PasswordField("Konfirmasi Password Baru");
