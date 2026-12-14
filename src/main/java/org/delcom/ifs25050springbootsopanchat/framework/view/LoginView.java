@@ -15,6 +15,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
@@ -30,6 +31,7 @@ import org.delcom.ifs25050springbootsopanchat.usecase.AuthUseCase;
 public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
     private final AuthUseCase authUseCase;
     private final AuthSession authSession;
+    private final ProgressBar progressBar = new ProgressBar();
 
     public LoginView(AuthUseCase authUseCase, AuthSession authSession) {
         this.authUseCase = authUseCase;
@@ -54,8 +56,8 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
                         + "  form.dataset.bound = '1';"
                         + "  form.addEventListener('submit', (e) => {"
                         + "    e.preventDefault();"
-                        + "    const u = document.getElementById('username')?.value || '';"
-                        + "    const p = document.getElementById('password')?.value || '';"
+                        + "    const u = document.getElementById('login-username')?.value || '';"
+                        + "    const p = document.getElementById('login-password')?.value || '';"
                         + "    this.$server.submitLogin(u, p);"
                         + "  });"
                         + "}");
@@ -63,6 +65,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
 
     @ClientCallable
     public void submitLogin(String username, String password) {
+        progressBar.setVisible(true);
         try {
             User user = authUseCase.login(username, password);
             authSession.login(user);
@@ -71,6 +74,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
                             + "window.location.assign('/');",
                     String.valueOf(user.getId()));
         } catch (DomainException ex) {
+            progressBar.setVisible(false);
             Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
         }
     }
@@ -169,17 +173,21 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         subtitle.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 14px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED)
                 .set(UiHelper.CSS_FONT_SIZE, "0.88rem");
 
+        progressBar.setIndeterminate(true);
+        progressBar.setVisible(false);
+        progressBar.getElement().setAttribute("aria-label", "Memproses login");
+
         Html nativeForm = new Html("""
-                <form id="sc-login-form" style="display:flex;flex-direction:column;gap:14px;width:100%;">
+                <form id="sc-login-form" novalidate style="display:flex;flex-direction:column;gap:14px;width:100%;">
                   <div style="display:flex;flex-direction:column;gap:6px;">
-                    <label for="username" style="font-size:0.85rem;font-weight:600;color:#1e293b;">NIM Mahasiswa / Username</label>
-                    <input id="username" name="username" type="text" autocomplete="username" required
+                    <label for="login-username" style="font-size:0.85rem;font-weight:600;color:#1e293b;">NIM Mahasiswa / Username</label>
+                    <input id="login-username" name="username" type="text" autocomplete="username"
                            placeholder="Contoh: 11S25050 atau admin"
                            style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:0.92rem;color:#0f172a;" />
                   </div>
                   <div style="display:flex;flex-direction:column;gap:6px;">
-                    <label for="password" style="font-size:0.85rem;font-weight:600;color:#1e293b;">Password</label>
-                    <input id="password" name="password" type="password" autocomplete="current-password" required
+                    <label for="login-password" style="font-size:0.85rem;font-weight:600;color:#1e293b;">Password</label>
+                    <input id="login-password" name="password" type="password" autocomplete="current-password"
                            placeholder="Masukkan password"
                            style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:0.92rem;color:#0f172a;" />
                   </div>
@@ -197,7 +205,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         Div regRow = new Div(regPrompt, registerLink);
         regRow.getStyle().set("text-align", UiHelper.VAL_CENTER).set("width", "100%").set(UiHelper.CSS_MARGIN_TOP, "10px");
 
-        card.add(title, subtitle, nativeForm, regRow);
+        card.add(title, subtitle, progressBar, nativeForm, regRow);
 
         Paragraph note = new Paragraph("Dengan masuk, Anda menyetujui penggunaan data profil untuk menyusun draf pesan perizinan.");
         note.setMaxWidth("380px");
