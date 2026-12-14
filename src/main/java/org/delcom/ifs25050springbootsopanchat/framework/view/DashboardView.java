@@ -132,10 +132,10 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
     private FlexLayout buildStatRow(long total, long sakit, long keluar, long bermalam, long kolab, long ruangan) {
         FlexLayout row = new FlexLayout(
                 statCard("TOTAL ARSIP", total, VaadinIcon.ARCHIVE, "#e2e8f0", "#0f172a"),
-                statCard("SAKIT", sakit, VaadinIcon.DOCTOR, "#ffe4e6", "#be123c"),
+                statCard("SAKIT", sakit, VaadinIcon.DOCTOR, UiHelper.COLOR_ROSE_BG, "#be123c"),
                 statCard("IZIN KELUAR", keluar, VaadinIcon.EXIT, "#fef3c7", "#92400e"),
                 statCard("BERMALAM", bermalam, VaadinIcon.MOON, "#ede9fe", "#5b21b6"),
-                statCard("KOLABORATIF", kolab, VaadinIcon.GROUP, "#ccfbf1", "#115e59"),
+                statCard("KOLABORATIF", kolab, VaadinIcon.GROUP, "#ccfbf1", UiHelper.COLOR_TEAL),
                 statCard("RUANGAN", ruangan, VaadinIcon.BUILDING, "#dbeafe", "#1d4ed8")
         );
         row.setWidthFull();
@@ -177,13 +177,13 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
 
         FlexLayout grid = new FlexLayout(
                 categoryCard("Izin Sakit & Klinik Del", "Laporan sakit awal atau unggah Surat Keterangan Sakit Klinik Del.",
-                        sakit, VaadinIcon.DOCTOR, "#ffe4e6", "#be123c", "izin/sakit"),
+                        sakit, VaadinIcon.DOCTOR, UiHelper.COLOR_ROSE_BG, "#be123c", "izin/sakit"),
                 categoryCard("Izin Keluar (IK)", "Konfirmasi pengajuan IK CIS ke Asrama, Dosen Wali, dan Dosen Mata Kuliah terdampak.",
                         keluar, VaadinIcon.EXIT, "#fef3c7", "#92400e", "izin/keluar"),
                 categoryCard("Izin Bermalam (IB)", "Konfirmasi IB lengkap dengan tempat tujuan dan jadwal berangkat-kembali.",
                         bermalam, VaadinIcon.MOON, "#ede9fe", "#5b21b6", "izin/bermalam"),
                 categoryCard("Izin Kolaboratif", "Permohonan resmi kegiatan kolaboratif kelas/panitia kepada BAAK IT Del.",
-                        kolab, VaadinIcon.GROUP, "#ccfbf1", "#115e59", "izin/kolaboratif"),
+                        kolab, VaadinIcon.GROUP, "#ccfbf1", UiHelper.COLOR_TEAL, "izin/kolaboratif"),
                 categoryCard("Izin Ruangan", "Permohonan peminjaman ruangan kampus ditujukan kepada BAAK IT Del.",
                         ruangan, VaadinIcon.BUILDING, "#dbeafe", "#1d4ed8", "izin/ruangan"),
                 buildTipsCard()
