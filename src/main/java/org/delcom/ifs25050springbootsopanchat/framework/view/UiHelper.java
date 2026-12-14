@@ -258,7 +258,7 @@ public final class UiHelper {
         for (String line : lines) {
             Paragraph p = new Paragraph(line);
             p.getStyle()
-                    .set("margin", "6px 0 0 0")
+                    .set(UiHelper.CSS_MARGIN, "6px 0 0 0")
                     .set(CSS_FONT_SIZE, "0.85rem")
                     .set(CSS_COLOR, COLOR_MUTED);
             card.add(p);
@@ -273,7 +273,7 @@ public final class UiHelper {
         }
         target.addClassName("sc-page-enter");
         H3 heading = new H3("Draf Pesan WhatsApp Siap Kirim (" + drafts.size() + " penerima)");
-        heading.getStyle().set("margin", "8px 0 4px 0").set(CSS_COLOR, COLOR_DARK);
+        heading.getStyle().set(UiHelper.CSS_MARGIN, "8px 0 4px 0").set(CSS_COLOR, COLOR_DARK);
         target.add(heading);
 
         for (DrafPesanWA draf : drafts) {
@@ -306,14 +306,14 @@ public final class UiHelper {
             area.setWidthFull();
             area.setValue(draf.formatSiapSalin());
             area.setReadOnly(true);
-            area.getStyle().set("min-height", "150px");
+            area.getStyle().set(UiHelper.CSS_MIN_HEIGHT, "150px");
 
             box.add(top, area);
             target.add(box);
         }
 
         Button toHistory = new Button("Lihat Semua di Riwayat Draf WA", VaadinIcon.CLOCK.create(),
-                e -> UI.getCurrent().navigate("riwayat"));
+                e -> UI.getCurrent().navigate(UiHelper.ROUTE_RIWAYAT));
         toHistory.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         target.add(toHistory);
     }

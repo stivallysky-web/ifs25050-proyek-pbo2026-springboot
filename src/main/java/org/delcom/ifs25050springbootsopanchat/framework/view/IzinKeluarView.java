@@ -1,7 +1,6 @@
 package org.delcom.ifs25050springbootsopanchat.framework.view;
 
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.datetimepicker.DateTimePicker;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -23,68 +22,58 @@ import java.util.List;
 @PageTitle("Izin Keluar (IK) - SopanChat IT Del")
 public class IzinKeluarView extends AbstractIzinView {
 
-    public IzinKeluarView(AuthSession authSession,
-                          PengajuanIzinUseCase pengajuanUseCase,
-                          DrafPesanUseCase drafUseCase) {
-        super(authSession, pengajuanUseCase, drafUseCase);
-    }
+public IzinKeluarView(AuthSession authSession,
+                      PengajuanIzinUseCase pengajuanUseCase,
+                      DrafPesanUseCase drafUseCase) {
+    super(authSession, pengajuanUseCase, drafUseCase);
+}
 
-    @Override
-    protected void buildView(User user) {
-        VerticalLayout formCard = UiHelper.createCard();
-        LocalDateTime start = defaultStart();
+@Override
+protected void buildView(User user) {
+    VerticalLayout formCard = UiHelper.createCard();
+    LocalDateTime start = defaultStart();
 
-        DateTimePicker berangkat = new DateTimePicker("Rencana Berangkat *");
-        berangkat.setValue(start);
-        DateTimePicker kembali = new DateTimePicker("Rencana Kembali *");
-        kembali.setValue(start.plusHours(2));
+    DateTimePicker berangkat = new DateTimePicker("Rencana Berangkat *");
+    berangkat.setValue(start);
+    DateTimePicker kembali = new DateTimePicker("Rencana Kembali *");
+    kembali.setValue(start.plusHours(2));
 
-        TextArea keperluan = new TextArea("Keperluan IK *");
-        keperluan.setPlaceholder("Contoh: Memperbaiki laptop/HP di Balige atau membeli kebutuhan perkuliahan.");
-        keperluan.setWidthFull();
-        attachLiveCounter(keperluan, 500, "Membeli perlengkapan praktikum dan kebutuhan kuliah di Balige.");
+    TextArea keperluan = new TextArea("Keperluan IK *");
+    keperluan.setPlaceholder("Contoh: Memperbaiki laptop/HP di Balige atau membeli kebutuhan perkuliahan.");
+    keperluan.setWidthFull();
+    attachLiveCounter(keperluan, 500, "Membeli perlengkapan praktikum dan kebutuhan kuliah di Balige.");
 
-        TextField matkul = new TextField("Mata Kuliah & Dosen Terdampak (jika ada)");
-        matkul.setPlaceholder("Contoh: Jaringan Komputer (10S2001) - Bapak/Ibu Dosen");
-        matkul.setWidthFull();
+    TextField matkul = new TextField("Mata Kuliah & Dosen Terdampak (jika ada)");
+    matkul.setPlaceholder("Contoh: Jaringan Komputer (10S2001) - Bapak/Ibu Dosen");
+    matkul.setWidthFull();
 
-        ProgressBar loading = new ProgressBar();
-        loading.setIndeterminate(true);
-        loading.setVisible(false);
+    ProgressBar loading = createLoadingBar();
+    VerticalLayout resultBox = createResultBox();
 
-        VerticalLayout resultBox = new VerticalLayout();
-        resultBox.setPadding(false);
-        resultBox.setWidthFull();
+    Button[] submitRef = new Button[1];
+    submitRef[0] = createGenerateButton("Generate Pesan Izin Keluar", UiHelper.COLOR_PRIMARY, () ->
+            submitAndGenerate(user, JenisIzin.KELUAR, keperluan.getValue(), "Izin Keluar (IK) CIS IT Del",
+                    matkul.getValue(), berangkat.getValue(), kembali.getValue(), false, null,
+                    "Susun draf pesan WhatsApp konfirmasi Izin Keluar (IK) CIS IT Del.",
+                    submitRef[0], loading, resultBox));
 
-        Button submit = new Button("Generate Pesan Izin Keluar", VaadinIcon.MAGIC.create());
-        submit.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        submit.setWidthFull();
-        submit.getStyle().set(UiHelper.CSS_BG, UiHelper.COLOR_PRIMARY);
-        submit.addClickListener(e -> submitAndGenerate(
-                user, JenisIzin.KELUAR, keperluan.getValue(), "Izin Keluar (IK) CIS IT Del",
-                matkul.getValue(), berangkat.getValue(), kembali.getValue(), false, null,
-                "Susun draf pesan WhatsApp konfirmasi Izin Keluar (IK) CIS IT Del.",
-                submit, loading, resultBox));
+    formCard.add(buildDateRow(berangkat, kembali), keperluan, matkul, loading, submitRef[0]);
 
-        formCard.add(buildDateRow(berangkat, kembali), keperluan, matkul, loading, submit);
+    VerticalLayout side = buildSidebar(
+            UiHelper.createInfoSidebarCard("Penerima pesan", VaadinIcon.USERS, List.of(
+                    "Asrama: " + UiHelper.describeAsramaRoute(user),
+                    "Dosen Wali: " + resolveDosenWali(user),
+                    "Dosen Mata Kuliah: sesuai isian (bila ada)"),
+                    UiHelper.COLOR_WHITE, UiHelper.COLOR_PRIMARY),
+            UiHelper.createInfoSidebarCard("Tips IK", VaadinIcon.LIGHTBULB, List.of(
+                    "- Ajukan IK di CIS sebelum berangkat.",
+                    "- Cantumkan waktu kembali yang realistis.",
+                    "- Beri tahu dosen terdampak lebih awal."),
+                    "#f0f9ff", UiHelper.COLOR_PRIMARY));
 
-        VerticalLayout side = new VerticalLayout(
-                UiHelper.createInfoSidebarCard("Penerima pesan", VaadinIcon.USERS, List.of(
-                        "Asrama: " + UiHelper.describeAsramaRoute(user),
-                        "Dosen Wali: " + (user.getNamaDosenWali() != null && !user.getNamaDosenWali().isBlank() ? user.getNamaDosenWali() : "Dosen Wali"),
-                        "Dosen Mata Kuliah: sesuai isian (bila ada)"),
-                        UiHelper.COLOR_WHITE, UiHelper.COLOR_PRIMARY),
-                UiHelper.createInfoSidebarCard("Tips IK", VaadinIcon.LIGHTBULB, List.of(
-                        "- Ajukan IK di CIS sebelum berangkat.",
-                        "- Cantumkan waktu kembali yang realistis.",
-                        "- Beri tahu dosen terdampak lebih awal."),
-                        "#f0f9ff", UiHelper.COLOR_PRIMARY));
-        side.setPadding(false);
-        side.setSpacing(true);
-
-        add(buildPageHeader("Request Konfirmasi Izin Keluar (IK)",
-                "Draf WhatsApp konfirmasi pengajuan IK CIS kepada pihak terkait.",
-                "Kategori: Izin Keluar (IK)", "#fef3c7", "#b45309"),
-                buildTwoColumnLayout(formCard, side), resultBox);
-    }
+    add(buildPageHeader("Request Konfirmasi Izin Keluar (IK)",
+            "Draf WhatsApp konfirmasi pengajuan IK CIS kepada pihak terkait.",
+            "Kategori: Izin Keluar (IK)", "#fef3c7", "#b45309"),
+            buildTwoColumnLayout(formCard, side), resultBox);
+}
 }
