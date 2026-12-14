@@ -4,6 +4,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Image;
@@ -94,7 +95,7 @@ public class ProfileView extends VerticalLayout implements BeforeEnterObserver {
             topBanner.add(UiHelper.createAvatarCircle(UiHelper.initialOf(user), "72px", "rgba(255,255,255,0.22)", UiHelper.COLOR_WHITE));
         }
 
-        H2 name = new H2(user.getFullName());
+        H1 name = new H1(user.getFullName());
         name.getStyle().set(UiHelper.CSS_MARGIN, "12px 0 2px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.2rem");
         Span nim = new Span(user.getUsername());
         nim.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.84rem").set("opacity", "0.85").set("margin-bottom", "10px");

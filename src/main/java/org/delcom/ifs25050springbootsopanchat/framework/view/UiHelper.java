@@ -32,7 +32,7 @@ public final class UiHelper {
     public static final String CSS_OPACITY = "opacity";
     public static final String ROUTE_RIWAYAT = "riwayat";
     public static final String COLOR_INDIGO = "#4f46e5";
-    public static final String COLOR_TEAL = "#0d9488";
+    public static final String COLOR_TEAL = "#115e59";
     public static final String COLOR_ROSE_BG = "#ffe4e6";
     public static final String CSS_BG = "background";
     public static final String CSS_COLOR = "color";
@@ -152,7 +152,17 @@ public final class UiHelper {
                         + "st.id = 'sc-global-styles';"
                         + "st.textContent = $0;"
                         + "document.head.appendChild(st);"
-                        + "}",
+                        + "}"
+                        + "if (!document.querySelector('meta[name=description]')) {"
+                        + "  const m = document.createElement('meta');"
+                        + "  m.name = 'description';"
+                        + "  m.content = 'SopanChat IT Del - Asisten penyusunan pesan perizinan CIS Institut Teknologi Del berbasis AI.';"
+                        + "  document.head.appendChild(m);"
+                        + "}"
+                        + "document.querySelectorAll('vaadin-connection-indicator').forEach(el => {"
+                        + "  el.setAttribute('role', 'region');"
+                        + "  el.setAttribute('aria-label', 'Status koneksi');"
+                        + "});",
                 GLOBAL_CSS);
     }
 
@@ -330,7 +340,7 @@ public final class UiHelper {
         }
         if (userId != null) {
             ui.getPage().executeJs(
-                    "document.cookie = 'SOPANCHAT_UID=' + } + '; path=/; max-age=604800; SameSite=Lax';",
+                    "document.cookie = 'SOPANCHAT_UID=' + SOPANCHAT_UID=' + } + '; + '; path=/; max-age=604800; SameSite=Lax';",
                     String.valueOf(userId));
         } else {
             ui.getPage().executeJs(

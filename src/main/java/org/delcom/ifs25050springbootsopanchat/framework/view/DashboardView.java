@@ -4,7 +4,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
@@ -72,7 +72,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         Span greet = new Span("SELAMAT DATANG");
         greet.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.75rem").set("letter-spacing", "0.08em").set(UiHelper.CSS_OPACITY, "0.85");
 
-        H2 name = new H2(user.getFullName());
+        H1 name = new H1(user.getFullName());
         name.getStyle().set(UiHelper.CSS_MARGIN, "4px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.75rem");
 
         Paragraph sub = new Paragraph("Jalur " + user.getTipeMahasiswa().getLabel()
@@ -132,11 +132,11 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
     private FlexLayout buildStatRow(long total, long sakit, long keluar, long bermalam, long kolab, long ruangan) {
         FlexLayout row = new FlexLayout(
                 statCard("TOTAL ARSIP", total, VaadinIcon.ARCHIVE, "#e2e8f0", "#0f172a"),
-                statCard("SAKIT", sakit, VaadinIcon.DOCTOR, "#ffe4e6", "#e11d48"),
-                statCard("IZIN KELUAR", keluar, VaadinIcon.EXIT, "#fef3c7", "#d97706"),
-                statCard("BERMALAM", bermalam, VaadinIcon.MOON, "#ede9fe", "#7c3aed"),
-                statCard("KOLABORATIF", kolab, VaadinIcon.GROUP, "#ccfbf1", "#0d9488"),
-                statCard("RUANGAN", ruangan, VaadinIcon.BUILDING, "#dbeafe", "#2563eb")
+                statCard("SAKIT", sakit, VaadinIcon.DOCTOR, "#ffe4e6", "#be123c"),
+                statCard("IZIN KELUAR", keluar, VaadinIcon.EXIT, "#fef3c7", "#92400e"),
+                statCard("BERMALAM", bermalam, VaadinIcon.MOON, "#ede9fe", "#5b21b6"),
+                statCard("KOLABORATIF", kolab, VaadinIcon.GROUP, "#ccfbf1", "#115e59"),
+                statCard("RUANGAN", ruangan, VaadinIcon.BUILDING, "#dbeafe", "#1d4ed8")
         );
         row.setWidthFull();
         row.setFlexWrap(FlexLayout.FlexWrap.WRAP);
@@ -177,15 +177,15 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
 
         FlexLayout grid = new FlexLayout(
                 categoryCard("Izin Sakit & Klinik Del", "Laporan sakit awal atau unggah Surat Keterangan Sakit Klinik Del.",
-                        sakit, VaadinIcon.DOCTOR, "#ffe4e6", "#e11d48", "izin/sakit"),
+                        sakit, VaadinIcon.DOCTOR, "#ffe4e6", "#be123c", "izin/sakit"),
                 categoryCard("Izin Keluar (IK)", "Konfirmasi pengajuan IK CIS ke Asrama, Dosen Wali, dan Dosen Mata Kuliah terdampak.",
-                        keluar, VaadinIcon.EXIT, "#fef3c7", "#d97706", "izin/keluar"),
+                        keluar, VaadinIcon.EXIT, "#fef3c7", "#92400e", "izin/keluar"),
                 categoryCard("Izin Bermalam (IB)", "Konfirmasi IB lengkap dengan tempat tujuan dan jadwal berangkat-kembali.",
-                        bermalam, VaadinIcon.MOON, "#ede9fe", "#7c3aed", "izin/bermalam"),
+                        bermalam, VaadinIcon.MOON, "#ede9fe", "#5b21b6", "izin/bermalam"),
                 categoryCard("Izin Kolaboratif", "Permohonan resmi kegiatan kolaboratif kelas/panitia kepada BAAK IT Del.",
-                        kolab, VaadinIcon.GROUP, "#ccfbf1", "#0d9488", "izin/kolaboratif"),
+                        kolab, VaadinIcon.GROUP, "#ccfbf1", "#115e59", "izin/kolaboratif"),
                 categoryCard("Izin Ruangan", "Permohonan peminjaman ruangan kampus ditujukan kepada BAAK IT Del.",
-                        ruangan, VaadinIcon.BUILDING, "#dbeafe", "#2563eb", "izin/ruangan"),
+                        ruangan, VaadinIcon.BUILDING, "#dbeafe", "#1d4ed8", "izin/ruangan"),
                 buildTipsCard()
         );
         grid.setWidthFull();

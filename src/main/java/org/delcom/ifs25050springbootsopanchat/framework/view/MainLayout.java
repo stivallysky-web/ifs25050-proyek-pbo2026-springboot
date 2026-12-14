@@ -98,6 +98,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
                 .set(UiHelper.CSS_BG, UiHelper.COLOR_WHITE)
                 .set("border-bottom", UiHelper.COLOR_BORDER)
                 .set(UiHelper.CSS_PADDING, "8px 20px");
+        header.getElement().setAttribute("role", "banner");
         addToNavbar(header);
     }
 

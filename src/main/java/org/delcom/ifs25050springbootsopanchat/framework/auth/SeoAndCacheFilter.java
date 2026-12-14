@@ -30,8 +30,10 @@ public class SeoAndCacheFilter implements Filter {
             res.getWriter().write("User-agent: *\nAllow: /\n");
             return;
         }
-        if (uri.startsWith("/VAADIN/") || uri.startsWith("/uploads/")) {
-            res.setHeader("Cache-Control", "public, max-age=3600");
+        if (uri.startsWith("/VAADIN/build/") || uri.startsWith("/aura/")) {
+            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else if (uri.startsWith("/VAADIN/") || uri.startsWith("/uploads/")) {
+            res.setHeader("Cache-Control", "public, max-age=86400");
         }
         chain.doFilter(request, response);
     }
