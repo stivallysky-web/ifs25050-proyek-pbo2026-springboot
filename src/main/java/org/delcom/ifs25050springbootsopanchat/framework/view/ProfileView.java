@@ -6,7 +6,6 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
@@ -79,7 +78,7 @@ public class ProfileView extends VerticalLayout implements BeforeEnterObserver {
         topBanner.setAlignItems(Alignment.CENTER);
         topBanner.setSpacing(false);
         topBanner.getStyle()
-                .set(UiHelper.CSS_BG, "linear-gradient(135deg, #0b4f78, #0e7490)")
+                .set(UiHelper.CSS_BG, "linear-gradient(135deg, #0b4f78, #0b546b)")
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
                 .set(UiHelper.CSS_PADDING, "28px 20px")
                 .set(UiHelper.CSS_RADIUS, "14px 14px 0 0");
@@ -92,14 +91,14 @@ public class ProfileView extends VerticalLayout implements BeforeEnterObserver {
             avatar.addClickListener(e -> new ImagePreviewDialog(user.getPhotoPath(), "Foto Profil").open());
             topBanner.add(avatar);
         } else {
-            topBanner.add(UiHelper.createAvatarCircle(UiHelper.initialOf(user), "72px", "rgba(255,255,255,0.22)", UiHelper.COLOR_WHITE));
+            topBanner.add(UiHelper.createAvatarCircle(UiHelper.initialOf(user), "72px", "#0b3c5d", UiHelper.COLOR_WHITE));
         }
 
-        H1 name = new H1(user.getFullName());
+        H1 name = new H1("Profil " + user.getFullName());
         name.getStyle().set(UiHelper.CSS_MARGIN, "12px 0 2px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.2rem");
         Span nim = new Span(user.getUsername());
         nim.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.84rem").set("opacity", "0.85").set("margin-bottom", "10px");
-        Span badge = UiHelper.createPill(user.getTipeMahasiswa().getLabel().toUpperCase(), "rgba(16,185,129,0.22)", "#6ee7b7");
+        Span badge = UiHelper.createPill(user.getTipeMahasiswa().getLabel().toUpperCase(), "#064e3b", "#6ee7b7");
         topBanner.add(name, nim, badge);
 
         VerticalLayout details = new VerticalLayout(
@@ -150,7 +149,7 @@ public class ProfileView extends VerticalLayout implements BeforeEnterObserver {
 
     private VerticalLayout buildProfileFormCard(User user) {
         VerticalLayout card = UiHelper.createCard();
-        H3 heading = new H3("Profil & Kontak Keasramaan");
+        H2 heading = new H2("Profil & Kontak Keasramaan");
         heading.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph sub = new Paragraph("Perbarui data kamar, Pembina Asrama, atau Abang/Kakak Asuh di sini.");
         sub.getStyle().set(UiHelper.CSS_MARGIN, "0 0 8px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.85rem");
@@ -204,7 +203,7 @@ public class ProfileView extends VerticalLayout implements BeforeEnterObserver {
 
     private VerticalLayout buildPasswordCard(User user) {
         VerticalLayout card = UiHelper.createCard();
-        H3 heading = new H3("Keamanan Akun");
+        H2 heading = new H2("Keamanan Akun");
         heading.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph sub = new Paragraph("Ganti password secara berkala agar akun tetap aman.");
         sub.getStyle().set(UiHelper.CSS_MARGIN, "0 0 8px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.85rem");

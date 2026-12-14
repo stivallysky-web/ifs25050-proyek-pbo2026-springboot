@@ -14,6 +14,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.AfterNavigationEvent;
 import com.vaadin.flow.router.AfterNavigationObserver;
+import com.vaadin.flow.router.RouterLink;
 import org.delcom.ifs25050springbootsopanchat.domain.entity.User;
 import org.delcom.ifs25050springbootsopanchat.framework.auth.AuthSession;
 
@@ -22,12 +23,12 @@ import java.util.Map;
 
 public class MainLayout extends AppLayout implements AfterNavigationObserver {
     private static final String SIDEBAR_BG = "#0f1e36";
+    private static final String ARIA_LABEL = "aria-label";
     private final AuthSession authSession;
     private final Map<String, Button> navButtons = new LinkedHashMap<>();
 
     public MainLayout(AuthSession authSession) {
         this.authSession = authSession;
-        UiHelper.injectGlobalStyles();
         setPrimarySection(Section.DRAWER);
         getElement().getStyle().set(UiHelper.CSS_BG, "#f1f5f9");
         createHeader();
@@ -47,7 +48,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
 
     private void createHeader() {
         DrawerToggle toggle = new DrawerToggle();
-        toggle.getElement().setAttribute("aria-label", "Buka atau tutup navigasi");
+        toggle.getElement().setAttribute(ARIA_LABEL, "Buka atau tutup navigasi");
 
         Span topLabel = new Span("SOPANCHAT IT DEL");
         topLabel.getStyle()
@@ -80,19 +81,24 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         Div avatar = UiHelper.createAvatarCircle(UiHelper.initialOf(current), "28px", UiHelper.COLOR_PRIMARY, UiHelper.COLOR_WHITE);
         Span userName = new Span(name);
         userName.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.85rem").set(UiHelper.CSS_FONT_WEIGHT, "600").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
-        HorizontalLayout userChip = new HorizontalLayout(avatar, userName);
-        userChip.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        RouterLink userChip = new RouterLink();
+        userChip.setRoute(ProfileView.class);
+        userChip.add(avatar, userName);
+        userChip.getElement().setAttribute(ARIA_LABEL, "Profil " + name);
+        userChip.getStyle().set("display", "flex").set("align-items", UiHelper.VAL_CENTER).set("gap", "8px");
+        userName.addClassName("sc-user-name");
+        subLabel.addClassName("sc-tagline");
         userChip.getStyle()
                 .set(UiHelper.CSS_BG, "#f8fafc")
                 .set(UiHelper.CSS_BORDER, UiHelper.COLOR_BORDER)
                 .set(UiHelper.CSS_RADIUS, "999px")
                 .set(UiHelper.CSS_PADDING, "4px 12px 4px 5px")
                 .set(UiHelper.CSS_CURSOR, "pointer");
-        userChip.addClickListener(e -> UI.getCurrent().navigate("profile"));
 
         HorizontalLayout header = new HorizontalLayout(toggle, titleBox, aiPill, userChip);
         header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         header.expand(titleBox);
+        header.addClassName("sc-header");
         header.setWidthFull();
         header.getStyle()
                 .set(UiHelper.CSS_BG, UiHelper.COLOR_WHITE)
@@ -105,6 +111,8 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
     private void createDrawer() {
         VerticalLayout drawer = new VerticalLayout();
         drawer.setSizeFull();
+        drawer.getElement().setAttribute("role", "navigation");
+        drawer.getElement().setAttribute(ARIA_LABEL, "Menu utama");
         drawer.setPadding(false);
         drawer.setSpacing(false);
         drawer.getStyle().set(UiHelper.CSS_BG, SIDEBAR_BG).set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE);
@@ -141,7 +149,6 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         footer.getStyle().set(UiHelper.CSS_PADDING, "14px").set("border-top", "1px solid rgba(255,255,255,0.08)");
         Button logoutBtn = new Button("Keluar", VaadinIcon.SIGN_OUT.create(), e -> {
             authSession.logout();
-            UiHelper.syncAuthCookie(null);
             UI.getCurrent().navigate(LoginView.class);
         });
         logoutBtn.setWidthFull();
@@ -168,7 +175,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         Span title = new Span("SopanChat");
         title.getStyle().set(UiHelper.CSS_FONT_WEIGHT, "700").set(UiHelper.CSS_FONT_SIZE, "1.05rem");
         Span sub = new Span("Asisten Izin CIS IT Del");
-        sub.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.75rem").set("opacity", "0.85");
+        sub.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.75rem").set(UiHelper.CSS_COLOR, "#e0f2fe");
         VerticalLayout texts = new VerticalLayout(title, sub);
         texts.setPadding(false);
         texts.setSpacing(false);
@@ -177,7 +184,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         header.setWidthFull();
         header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         header.getStyle()
-                .set(UiHelper.CSS_BG, "linear-gradient(135deg, #0b4f78, #0e7490)")
+                .set(UiHelper.CSS_BG, "#0b4f78")
                 .set(UiHelper.CSS_PADDING, "16px");
         return header;
     }
@@ -216,7 +223,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         s.getStyle()
                 .set(UiHelper.CSS_FONT_SIZE, "0.68rem")
                 .set(UiHelper.CSS_FONT_WEIGHT, "700")
-                .set(UiHelper.CSS_COLOR, "#64748b")
+                .set(UiHelper.CSS_COLOR, "#a5b4c8")
                 .set("letter-spacing", "0.06em")
                 .set("margin", "14px 8px 6px 8px");
         return s;

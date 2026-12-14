@@ -6,7 +6,6 @@ import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -37,8 +36,8 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         this.authUseCase = authUseCase;
         this.authSession = authSession;
 
-        UiHelper.injectGlobalStyles();
         setSizeFull();
+        addClassName("sc-auth");
         setPadding(false);
         setSpacing(false);
         getElement().setAttribute("role", "main");
@@ -69,10 +68,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         try {
             User user = authUseCase.login(username, password);
             authSession.login(user);
-            UI.getCurrent().getPage().executeJs(
-                    "document.cookie = 'SOPANCHAT_UID=' + $0 + '; path=/; max-age=604800; SameSite=Lax';"
-                            + "window.location.assign('/');",
-                    String.valueOf(user.getId()));
+            UI.getCurrent().navigate(DashboardView.class);
         } catch (DomainException ex) {
             progressBar.setVisible(false);
             Notification.show(ex.getMessage(), 3500, Notification.Position.TOP_CENTER);
@@ -87,7 +83,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
                 .set("flex", "1 1 420px")
                 .set(UiHelper.CSS_MIN_HEIGHT, UiHelper.VAL_100VH)
                 .set(UiHelper.CSS_PADDING, "40px 48px")
-                .set(UiHelper.CSS_BG, "linear-gradient(155deg, #0b2d48 0%, #0d4f73 55%, #0e6f8c 100%)")
+                .set(UiHelper.CSS_BG, "linear-gradient(155deg, #0b2d48 0%, #0d4f73 55%, #0b546b 100%)")
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE);
 
         Div logoBox = new Div(new Span("SC"));
@@ -116,8 +112,8 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         hero.setSpacing(true);
         hero.setMaxWidth("440px");
 
-        Span aiBadge = UiHelper.createPill("Didukung AI Generator", "rgba(255,255,255,0.2)", UiHelper.COLOR_WHITE);
-        H1 headline = new H1("Susun pesan izin yang sopan, rapi, dan siap kirim.");
+        Span aiBadge = UiHelper.createPill("Didukung AI Generator", "#0b3c5d", UiHelper.COLOR_WHITE);
+        Paragraph headline = new Paragraph("Susun pesan izin yang sopan, rapi, dan siap kirim.");
         headline.getStyle()
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
                 .set(UiHelper.CSS_FONT_SIZE, "2rem")
@@ -164,10 +160,9 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
 
         VerticalLayout card = UiHelper.createCard();
         card.setMaxWidth("410px");
-        card.addClassName("sc-page-enter");
         card.getStyle().set(UiHelper.CSS_PADDING, "30px");
 
-        H2 title = new H2("Masuk ke akun");
+        H1 title = new H1("Masuk ke akun");
         title.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph subtitle = new Paragraph("Gunakan NIM / username dan password yang terdaftar.");
         subtitle.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 14px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED)
@@ -178,7 +173,7 @@ public class LoginView extends HorizontalLayout implements BeforeEnterObserver {
         progressBar.getElement().setAttribute("aria-label", "Memproses login");
 
         Html nativeForm = new Html("""
-                <form id="sc-login-form" novalidate style="display:flex;flex-direction:column;gap:14px;width:100%;">
+                <form id="sc-login-form" method="post" style="display:flex;flex-direction:column;gap:14px;width:100%;">
                   <div style="display:flex;flex-direction:column;gap:6px;">
                     <label for="login-username" style="font-size:0.85rem;font-weight:600;color:#1e293b;">NIM Mahasiswa / Username</label>
                     <input id="login-username" name="username" type="text" autocomplete="username"

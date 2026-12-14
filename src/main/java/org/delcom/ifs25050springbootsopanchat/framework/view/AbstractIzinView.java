@@ -4,7 +4,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -45,7 +45,6 @@ protected AbstractIzinView(AuthSession authSession,
     setWidthFull();
     setPadding(true);
     setSpacing(true);
-    addClassName("sc-page-enter");
     getElement().setAttribute("role", "main");
     getStyle().set("max-width", "1140px").set(UiHelper.CSS_MARGIN, "0 auto");
 }
@@ -79,11 +78,11 @@ protected void attachLiveCounter(TextArea area, int maxLen, String sampleText) {
 }
 
 protected HorizontalLayout buildPageHeader(String title, String subtitle, String pillText, String pillBg, String pillFg) {
-    H2 h2 = new H2(title);
-    h2.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK).set(UiHelper.CSS_FONT_SIZE, "1.45rem");
+    H1 heading = new H1(title);
+    heading.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK).set(UiHelper.CSS_FONT_SIZE, "1.45rem");
     Paragraph p = new Paragraph(subtitle);
     p.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.88rem");
-    VerticalLayout left = new VerticalLayout(h2, p);
+    VerticalLayout left = new VerticalLayout(heading, p);
     left.setPadding(false);
     left.setSpacing(false);
 

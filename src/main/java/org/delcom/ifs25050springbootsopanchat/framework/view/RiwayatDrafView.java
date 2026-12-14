@@ -5,7 +5,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -217,6 +216,7 @@ public class RiwayatDrafView extends VerticalLayout implements BeforeEnterObserv
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
 
         TextArea editor = new TextArea();
+        editor.setAriaLabel("Pesan untuk " + draf.getTujuanPenerima());
         editor.setWidthFull();
         editor.setValue(draf.formatSiapSalin());
         editor.setReadOnly(true);

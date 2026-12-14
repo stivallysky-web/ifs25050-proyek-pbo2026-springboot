@@ -7,7 +7,6 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -38,8 +37,8 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
         this.authUseCase = authUseCase;
         this.authSession = authSession;
 
-        UiHelper.injectGlobalStyles();
         setSizeFull();
+        addClassName("sc-auth");
         setPadding(false);
         setSpacing(false);
         getElement().setAttribute("role", "main");
@@ -55,11 +54,11 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
                 .set("flex", "1 1 360px")
                 .set(UiHelper.CSS_MIN_HEIGHT, UiHelper.VAL_100VH)
                 .set(UiHelper.CSS_PADDING, "40px 44px")
-                .set(UiHelper.CSS_BG, "linear-gradient(155deg, #0b2d48 0%, #0d4f73 55%, #0e6f8c 100%)")
+                .set(UiHelper.CSS_BG, "linear-gradient(155deg, #0b2d48 0%, #0d4f73 55%, #0b546b 100%)")
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE);
 
-        Span badge = UiHelper.createPill("Registrasi Mahasiswa IT Del", "rgba(255,255,255,0.16)", UiHelper.COLOR_WHITE);
-        H1 title = new H1("Lengkapi profil keasramaan Anda sekali saja.");
+        Span badge = UiHelper.createPill("Registrasi Mahasiswa IT Del", "#0b3c5d", UiHelper.COLOR_WHITE);
+        Paragraph title = new Paragraph("Lengkapi profil keasramaan Anda sekali saja.");
         title.getStyle().set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE).set(UiHelper.CSS_FONT_SIZE, "1.85rem")
                 .set("line-height", "1.25").set(UiHelper.CSS_MARGIN, "14px 0 10px 0");
         Paragraph desc = new Paragraph(
@@ -71,7 +70,7 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
         middle.setSpacing(false);
 
         Span foot = new Span("Proyek PBO 2026 - Institut Teknologi Del");
-        foot.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.8rem").set("opacity", "0.75");
+        foot.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.8rem").set("opacity", "0.95");
 
         left.add(new Span("SopanChat IT Del"), middle, foot);
         return left;
@@ -89,9 +88,8 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
 
         VerticalLayout card = UiHelper.createCard();
         card.setMaxWidth("640px");
-        card.addClassName("sc-page-enter");
 
-        H2 heading = new H2("Daftar Akun Mahasiswa");
+        H1 heading = new H1("Daftar Akun Mahasiswa");
         heading.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph sub = new Paragraph("Isi identitas akademik dan kontak keasramaan untuk mulai membuat draf izin.");
         sub.getStyle().set(UiHelper.CSS_MARGIN, "2px 0 8px 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.86rem");
@@ -137,7 +135,6 @@ public class RegisterView extends HorizontalLayout implements BeforeEnterObserve
                         tipe.getValue(), prodi.getValue(), kelas.getValue(), asrama.getValue(),
                         kamar.getValue(), kontak.getValue(), dosenWali.getValue());
                 authSession.login(created);
-                UiHelper.syncAuthCookie(created.getId());
                 Notification.show("Pendaftaran berhasil! Selamat datang di SopanChat.", 3000, Notification.Position.TOP_CENTER);
                 UI.getCurrent().navigate(DashboardView.class);
             } catch (DomainException ex) {

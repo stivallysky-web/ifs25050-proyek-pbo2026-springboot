@@ -2,7 +2,7 @@ package org.delcom.ifs25050springbootsopanchat.framework.view;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -78,7 +78,7 @@ public class IzinSakitView extends AbstractIzinView {
         card.getStyle().set("flex", "1 1 420px").set("border-top", "4px solid #f59e0b");
 
         Span step = UiHelper.createPill("TAHAP 1", "#fef3c7", "#b45309");
-        H3 heading = new H3("Laporan Sakit Awal");
+        H2 heading = new H2("Laporan Sakit Awal");
         heading.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph desc = new Paragraph("Untuk kondisi sakit yang baru dirasakan dan belum memiliki surat klinik.");
         desc.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
@@ -129,7 +129,7 @@ public class IzinSakitView extends AbstractIzinView {
         card.getStyle().set("flex", "1 1 420px").set("border-top", "4px solid #e11d48");
 
         Span step = UiHelper.createPill("TAHAP 2 - SURAT KLINIK", UiHelper.COLOR_ROSE_BG, "#be123c");
-        H3 heading = new H3("Upload Surat Sakit Klinik Del");
+        H2 heading = new H2("Upload Surat Sakit Klinik Del");
         heading.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Paragraph desc = new Paragraph("Unggah Surat Keterangan Sakit resmi dari Klinik Del untuk melengkapi izin.");
         desc.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);

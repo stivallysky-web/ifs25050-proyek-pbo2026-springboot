@@ -1,6 +1,6 @@
 package org.delcom.ifs25050springbootsopanchat.framework.view;
 
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -24,7 +24,6 @@ protected AbstractAdminView(AuthSession authSession, String maxWidth) {
     setWidthFull();
     setPadding(true);
     setSpacing(true);
-    addClassName("sc-page-enter");
     getElement().setAttribute("role", "main");
     getStyle().set("max-width", maxWidth).set(UiHelper.CSS_MARGIN, "0 auto");
 }
@@ -45,7 +44,7 @@ public void beforeEnter(BeforeEnterEvent event) {
 protected abstract void renderPage();
 
 protected HorizontalLayout buildAdminHeader(String headingText, String subtitleText, String badgeText) {
-    H2 title = new H2(headingText);
+    H1 title = new H1(headingText);
     title.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
     Paragraph sub = new Paragraph(subtitleText);
     sub.getStyle().set(UiHelper.CSS_MARGIN, "4px 0 0 0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED).set(UiHelper.CSS_FONT_SIZE, "0.88rem");

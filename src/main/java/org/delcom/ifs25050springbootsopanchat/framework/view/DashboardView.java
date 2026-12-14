@@ -5,6 +5,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
@@ -38,7 +39,6 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         setWidthFull();
         setPadding(true);
         setSpacing(true);
-        addClassName("sc-page-enter");
         getElement().setAttribute("role", "main");
         getStyle().set("max-width", "1240px").set(UiHelper.CSS_MARGIN, "0 auto");
     }
@@ -90,7 +90,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         Button historyBtn = new Button("Lihat riwayat", VaadinIcon.CLOCK.create(), e -> UI.getCurrent().navigate(UiHelper.ROUTE_RIWAYAT));
         historyBtn.addClassName("sc-btn-action");
         historyBtn.getStyle()
-                .set(UiHelper.CSS_BG, "rgba(255,255,255,0.16)")
+                .set(UiHelper.CSS_BG, "#0b3c5d")
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
                 .set(UiHelper.CSS_RADIUS, "8px");
 
@@ -109,7 +109,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         aiCard.setWidth("245px");
         aiCard.setSpacing(false);
         aiCard.getStyle()
-                .set(UiHelper.CSS_BG, "rgba(255,255,255,0.13)")
+                .set(UiHelper.CSS_BG, "#0b3c5d")
                 .set("backdrop-filter", "blur(8px)")
                 .set(UiHelper.CSS_BORDER, "1px solid rgba(255,255,255,0.18)")
                 .set(UiHelper.CSS_RADIUS, "12px")
@@ -117,10 +117,10 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
 
         HorizontalLayout banner = new HorizontalLayout(left, aiCard);
         banner.setWidthFull();
-        banner.expand(left);
+        left.getStyle().set("flex", "1 1 430px");
         banner.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         banner.getStyle()
-                .set(UiHelper.CSS_BG, "linear-gradient(135deg, #0b3c5d 0%, #0e6b85 100%)")
+                .set(UiHelper.CSS_BG, "linear-gradient(135deg, #0b3c5d 0%, #0b5971 100%)")
                 .set(UiHelper.CSS_COLOR, UiHelper.COLOR_WHITE)
                 .set(UiHelper.CSS_RADIUS, "16px")
                 .set(UiHelper.CSS_PADDING, "26px 28px")
@@ -170,7 +170,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
     }
 
     private VerticalLayout buildCategorySection(long sakit, long keluar, long bermalam, long kolab, long ruangan) {
-        Span title = new Span("PILIH JENIS PERIZINAN CIS IT DEL");
+        H2 title = new H2("PILIH JENIS PERIZINAN CIS IT DEL");
         title.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.82rem").set(UiHelper.CSS_FONT_WEIGHT, "700").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Span sub = new Span("Klik salah satu kartu kategori di bawah untuk membuka formulir interaktif dan menyusun draf WhatsApp.");
         sub.getStyle().set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
@@ -213,6 +213,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         p.getStyle().set(UiHelper.CSS_MARGIN, "0 0 10px 0").set(UiHelper.CSS_FONT_SIZE, "0.84rem").set(UiHelper.CSS_COLOR, UiHelper.COLOR_MUTED);
 
         Button linkBtn = new Button("Buat pesan ->", e -> UI.getCurrent().navigate(route));
+        linkBtn.setAriaLabel("Buat pesan " + title);
         linkBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
         linkBtn.getStyle().set(UiHelper.CSS_COLOR, iconFg).set(UiHelper.CSS_FONT_WEIGHT, "600");
 
@@ -252,7 +253,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
     }
 
     private VerticalLayout buildRecentSection(List<PengajuanIzin> all) {
-        H3 heading = new H3("Aktivitas Terbaru");
+        H2 heading = new H2("Aktivitas Terbaru");
         heading.getStyle().set(UiHelper.CSS_MARGIN, "0").set(UiHelper.CSS_COLOR, UiHelper.COLOR_DARK);
         Button seeAll = new Button("Lihat semua ->", e -> UI.getCurrent().navigate(UiHelper.ROUTE_RIWAYAT));
         seeAll.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);

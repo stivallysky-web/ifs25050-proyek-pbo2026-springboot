@@ -5,7 +5,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -49,17 +49,10 @@ public final class UiHelper {
     public static final String COLOR_DARK = "#0f172a";
     public static final String COLOR_PRIMARY = "#0369a1";
 
-    private static final String GLOBAL_CSS = """
-            @keyframes scFadeUp {
-              from { opacity: 0; transform: translateY(8px); }
-              to { opacity: 1; transform: translateY(0); }
-            }
+    static final String GLOBAL_CSS = """
             @keyframes scPulse {
               0%, 100% { transform: scale(1); opacity: 1; }
               50% { transform: scale(1.35); opacity: 0.55; }
-            }
-            .sc-page-enter {
-              animation: scFadeUp 0.28s ease-out both;
             }
             .sc-card {
               transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -109,7 +102,7 @@ public final class UiHelper {
               border-radius: 50%;
               background: #16a34a;
               margin-right: 6px;
-              animation: scPulse 2s infinite ease-in-out;
+              animation: scPulse 2s 2 ease-in-out;
             }
             vaadin-text-field::part(input-field),
             vaadin-password-field::part(input-field),
@@ -140,31 +133,6 @@ public final class UiHelper {
     private UiHelper() {
     }
 
-    public static void injectGlobalStyles() {
-        UI ui = UI.getCurrent();
-        if (ui == null) {
-            return;
-        }
-        ui.getPage().executeJs(
-                "const existing = document.getElementById('sc-global-styles');"
-                        + "if (existing) { existing.textContent = $0; } else {"
-                        + "const st = document.createElement('style');"
-                        + "st.id = 'sc-global-styles';"
-                        + "st.textContent = $0;"
-                        + "document.head.appendChild(st);"
-                        + "}"
-                        + "if (!document.querySelector('meta[name=description]')) {"
-                        + "  const m = document.createElement('meta');"
-                        + "  m.name = 'description';"
-                        + "  m.content = 'SopanChat IT Del - Asisten penyusunan pesan perizinan CIS Institut Teknologi Del berbasis AI.';"
-                        + "  document.head.appendChild(m);"
-                        + "}"
-                        + "document.querySelectorAll('vaadin-connection-indicator').forEach(el => {"
-                        + "  el.setAttribute('role', 'region');"
-                        + "  el.setAttribute('aria-label', 'Status koneksi');"
-                        + "});",
-                GLOBAL_CSS);
-    }
 
     public static VerticalLayout createCard() {
         VerticalLayout card = new VerticalLayout();
@@ -282,7 +250,7 @@ public final class UiHelper {
             return;
         }
         target.addClassName("sc-page-enter");
-        H3 heading = new H3("Draf Pesan WhatsApp Siap Kirim (" + drafts.size() + " penerima)");
+        H2 heading = new H2("Draf Pesan WhatsApp Siap Kirim (" + drafts.size() + " penerima)");
         heading.getStyle().set(UiHelper.CSS_MARGIN, "8px 0 4px 0").set(CSS_COLOR, COLOR_DARK);
         target.add(heading);
 
@@ -313,6 +281,7 @@ public final class UiHelper {
             top.expand(recipient);
 
             TextArea area = new TextArea();
+            area.setAriaLabel("Pesan untuk " + draf.getTujuanPenerima());
             area.setWidthFull();
             area.setValue(draf.formatSiapSalin());
             area.setReadOnly(true);
@@ -333,18 +302,4 @@ public final class UiHelper {
         Notification.show("Teks pesan berhasil disalin ke clipboard.", 2500, Notification.Position.TOP_CENTER);
     }
 
-    public static void syncAuthCookie(Integer userId) {
-        UI ui = UI.getCurrent();
-        if (ui == null) {
-            return;
-        }
-        if (userId != null) {
-            ui.getPage().executeJs(
-                    "document.cookie = 'SOPANCHAT_UID=' + SOPANCHAT_UID=' + } + '; + '; path=/; max-age=604800; SameSite=Lax';",
-                    String.valueOf(userId));
-        } else {
-            ui.getPage().executeJs(
-                    "document.cookie = 'SOPANCHAT_UID=; path=/; max-age=0; SameSite=Lax';");
-        }
-    }
 }
