@@ -49,3 +49,5 @@ org.delcom.ifs25050springbootsopanchat
 - Gunakan branch **`main`** (`git init -b main`).
 - Jangan commit `.env`. Isi variabel `DB_*`, `ROOT_*`, `OPENAI_*`, dan `APP_PORT` pada tab `.env` di portal Website Delcom.
 - Pastikan `mvnw` dan `mvnw.cmd` tersedia di root proyek (jika belum ada di lingkungan lokal, jalankan `mvn wrapper:wrapper` sekali sebelum push).
+- Jenkins membangun artefak dengan `./mvnw -B clean verify -Pproduction` (termasuk fase `package` dan Vaadin `build-frontend`). Profile Spring `production` aktif secara default dan mengaktifkan `vaadin.productionMode`; profile Maven `production` juga mengecualikan `vaadin-dev` dari artefak.
+- Profile produksi mengaktifkan kompresi respons mulai 1 KB dan forwarded headers untuk reverse proxy. Hanya `/aura/fonts/**` dan `/VAADIN/build/**` yang diberi cache immutable satu tahun; halaman dan endpoint dinamis tidak diberi aturan cache panjang.

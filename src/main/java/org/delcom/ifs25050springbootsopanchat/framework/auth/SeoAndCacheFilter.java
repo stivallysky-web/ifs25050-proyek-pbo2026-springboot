@@ -14,14 +14,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.util.regex.Pattern;
 
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class SeoAndCacheFilter implements Filter {
 
-    private static final Pattern BUNDLE = Pattern.compile(
-            "/VAADIN/build/[a-zA-Z0-9_.-]+-[a-zA-Z0-9_-]{8}[.](?:js|css)");
+    private static final String IMMUTABLE_CACHE_CONTROL =
+            "public, max-age=31536000, immutable";
 
     @Override
     public void doFilter(
@@ -49,6 +48,10 @@ public class SeoAndCacheFilter implements Filter {
             return;
         }
 
+        if (isImmutableAsset(path)) {
+            res = new ImmutableAssetResponse(res);
+        }
+
         if (path.startsWith("/uploads/")) {
 
             res.setHeader(
@@ -57,36 +60,84 @@ public class SeoAndCacheFilter implements Filter {
             );
         }
 
-        if (BUNDLE.matcher(path).matches()) {
-            res = new BundleResponse(res);
-        }
-
         chain.doFilter(request, res);
     }
 
-    private static final class BundleResponse
+    private static boolean isImmutableAsset(String path) {
+        return path.startsWith("/aura/fonts/")
+                || path.startsWith("/VAADIN/build/");
+    }
+
+    private static boolean isCacheableStatus(int status) {
+        return status >= HttpServletResponse.SC_OK
+                && status < HttpServletResponse.SC_MULTIPLE_CHOICES
+                || status == HttpServletResponse.SC_NOT_MODIFIED;
+    }
+
+    private static final class ImmutableAssetResponse
             extends HttpServletResponseWrapper {
 
-        private BundleResponse(HttpServletResponse response) {
+        private ImmutableAssetResponse(HttpServletResponse response) {
             super(response);
+            setImmutableCacheControl();
         }
 
         @Override
         public void setHeader(String name, String value) {
 
-            if (HttpHeaders.CACHE_CONTROL.equalsIgnoreCase(name)
-                    && "max-age=3600".equals(value)
-                    && (getStatus() == SC_OK
-                    || getStatus() == SC_NOT_MODIFIED)) {
-
-                super.setHeader(
-                        name,
-                        "public, max-age=31536000, immutable"
-                );
-
+            if (HttpHeaders.CACHE_CONTROL.equalsIgnoreCase(name)) {
+                setImmutableCacheControl();
             } else {
                 super.setHeader(name, value);
             }
+        }
+
+        @Override
+        public void addHeader(String name, String value) {
+            if (HttpHeaders.CACHE_CONTROL.equalsIgnoreCase(name)) {
+                setImmutableCacheControl();
+            } else {
+                super.addHeader(name, value);
+            }
+        }
+
+        @Override
+        public void setStatus(int status) {
+            super.setStatus(status);
+            setImmutableCacheControl();
+        }
+
+        @Override
+        public void sendError(int status) throws IOException {
+            super.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+            super.sendError(status);
+        }
+
+        @Override
+        public void sendError(int status, String message) throws IOException {
+            super.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+            super.sendError(status, message);
+        }
+
+        @Override
+        public void sendRedirect(String location) throws IOException {
+            super.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+            super.sendRedirect(location);
+        }
+
+        @Override
+        public void reset() {
+            super.reset();
+            setImmutableCacheControl();
+        }
+
+        private void setImmutableCacheControl() {
+            super.setHeader(
+                    HttpHeaders.CACHE_CONTROL,
+                    isCacheableStatus(getStatus())
+                            ? IMMUTABLE_CACHE_CONTROL
+                            : "no-store"
+            );
         }
     }
 }

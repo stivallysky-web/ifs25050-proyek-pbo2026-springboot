@@ -8,6 +8,8 @@ server:
 spring:
   application:
     name: ifs25050-proyek-pbo2026-springboot-sopanchat
+  profiles:
+    default: production
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:proyek_pbo2026_sopanchat}
     username: ${DB_USER:postgres}

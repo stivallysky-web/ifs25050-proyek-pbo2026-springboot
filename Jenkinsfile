@@ -62,7 +62,7 @@ pipeline {
 
                     echo "=== Maven Clean Verify (Jacoco 100%) ==="
                     # verify = test + jacoco:check (instruction/branch/line/method/class = 100%)
-                    # -Pproduction = Vaadin frontend production build saat package
+                    # -Pproduction = Vaadin production frontend build; verify includes package
                     # cache Maven persisten agar tidak download ulang (hindari 429 Maven Central)
                     ./mvnw -B clean verify -Pproduction \
                         -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
