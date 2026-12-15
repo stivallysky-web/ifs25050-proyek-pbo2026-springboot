@@ -68,14 +68,10 @@ public class SeoAndCacheFilter implements Filter {
                 || path.startsWith("/VAADIN/build/");
     }
 
-    private static boolean isCacheableStatus(int status) {
-        return status >= HttpServletResponse.SC_OK
-                && status < HttpServletResponse.SC_MULTIPLE_CHOICES
-                || status == HttpServletResponse.SC_NOT_MODIFIED;
-    }
-
     private static final class ImmutableAssetResponse
             extends HttpServletResponseWrapper {
+
+        private static final String NO_STORE = "no-store";
 
         private ImmutableAssetResponse(HttpServletResponse response) {
             super(response);
@@ -109,19 +105,19 @@ public class SeoAndCacheFilter implements Filter {
 
         @Override
         public void sendError(int status) throws IOException {
-            super.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+            super.setHeader(HttpHeaders.CACHE_CONTROL, NO_STORE);
             super.sendError(status);
         }
 
         @Override
         public void sendError(int status, String message) throws IOException {
-            super.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+            super.setHeader(HttpHeaders.CACHE_CONTROL, NO_STORE);
             super.sendError(status, message);
         }
 
         @Override
         public void sendRedirect(String location) throws IOException {
-            super.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+            super.setHeader(HttpHeaders.CACHE_CONTROL, NO_STORE);
             super.sendRedirect(location);
         }
 
@@ -136,8 +132,14 @@ public class SeoAndCacheFilter implements Filter {
                     HttpHeaders.CACHE_CONTROL,
                     isCacheableStatus(getStatus())
                             ? IMMUTABLE_CACHE_CONTROL
-                            : "no-store"
+                            : NO_STORE
             );
+        }
+
+        private static boolean isCacheableStatus(int status) {
+            return status >= HttpServletResponse.SC_OK
+                    && status < HttpServletResponse.SC_MULTIPLE_CHOICES
+                    || status == HttpServletResponse.SC_NOT_MODIFIED;
         }
     }
 }
