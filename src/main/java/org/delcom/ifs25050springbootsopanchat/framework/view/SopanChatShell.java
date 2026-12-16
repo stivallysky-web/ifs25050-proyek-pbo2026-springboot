@@ -20,6 +20,8 @@ public class SopanChatShell implements AppShellConfigurator {
     @Override
     public void configurePage(AppShellSettings settings) {
 
+        settings.setPageTitle("SopanChat IT Del");
+
         settings.addLink(
                 Inline.Position.PREPEND,
                 "aura/fonts/InstrumentSans/InstrumentSans.woff2",
@@ -53,13 +55,7 @@ public class SopanChatShell implements AppShellConfigurator {
 
     private static final String LOGIN_LCP = """
             (() => {
-              const pathname = window.location.pathname;
-              if (pathname !== '/' && !pathname.endsWith('/login')) {
-                return;
-              }
-
-              const overlay = document.createElement('div');
-              overlay.setAttribute('aria-hidden', 'true');
+              const overlay = document.createElement('main');
               Object.assign(overlay.style, {
                 position: 'fixed',
                 inset: '0',
@@ -83,7 +79,7 @@ public class SopanChatShell implements AppShellConfigurator {
                 color: '#ffffff',
                 fontSize: '2rem',
                 lineHeight: '1.25',
-                margin: '12px 0 8px'
+                margin: '0 0 12px'
               });
 
               const description = document.createElement('p');
@@ -98,14 +94,18 @@ public class SopanChatShell implements AppShellConfigurator {
               overlay.append(hero);
               document.body.append(overlay);
 
-              if (document.querySelector('.sc-auth, .sc-header')) {
+              const hasExternalHeading = () =>
+                Array.from(document.querySelectorAll('h1'))
+                  .some(heading => !overlay.contains(heading));
+
+              if (hasExternalHeading()) {
                 overlay.remove();
                 return;
               }
 
               let timeoutId;
               const observer = new MutationObserver(() => {
-                if (document.querySelector('.sc-auth, .sc-header')) {
+                if (hasExternalHeading()) {
                   overlay.remove();
                   observer.disconnect();
                   window.clearTimeout(timeoutId);
@@ -121,7 +121,7 @@ public class SopanChatShell implements AppShellConfigurator {
               timeoutId = window.setTimeout(() => {
                 overlay.remove();
                 observer.disconnect();
-              }, 8000);
+              }, 30000);
             })();
             """;
 
