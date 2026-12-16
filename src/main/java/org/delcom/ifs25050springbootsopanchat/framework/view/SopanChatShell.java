@@ -42,7 +42,88 @@ public class SopanChatShell implements AppShellConfigurator {
                 STATUS,
                 Inline.Wrapping.JAVASCRIPT
         );
+
+        settings.addInlineWithContents(
+                TargetElement.BODY,
+                Inline.Position.APPEND,
+                LOGIN_LCP,
+                Inline.Wrapping.JAVASCRIPT
+        );
     }
+
+    private static final String LOGIN_LCP = """
+            (() => {
+              const pathname = window.location.pathname;
+              if (pathname !== '/' && !pathname.endsWith('/login')) {
+                return;
+              }
+
+              const overlay = document.createElement('div');
+              overlay.setAttribute('aria-hidden', 'true');
+              Object.assign(overlay.style, {
+                position: 'fixed',
+                inset: '0',
+                pointerEvents: 'none',
+                zIndex: '2147483647',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                padding: '40px 48px',
+                background: 'linear-gradient(155deg, #0b2d48 0%, #0d4f73 55%, #0b546b 100%)',
+                color: '#ffffff'
+              });
+
+              const hero = document.createElement('div');
+              hero.style.maxWidth = '440px';
+
+              const headline = document.createElement('h1');
+              headline.textContent = 'Susun pesan izin yang sopan, rapi, dan siap kirim.';
+              Object.assign(headline.style, {
+                color: '#ffffff',
+                fontSize: '2rem',
+                lineHeight: '1.25',
+                margin: '12px 0 8px'
+              });
+
+              const description = document.createElement('p');
+              description.textContent = 'Kelola izin sakit, izin keluar, izin bermalam, izin kolaboratif, dan izin ruangan dalam satu tempat - lengkap dengan draf WhatsApp sesuai hierarki CIS IT Del.';
+              Object.assign(description.style, {
+                opacity: '0.95',
+                fontSize: '0.92rem',
+                margin: '0 0 12px'
+              });
+
+              hero.append(headline, description);
+              overlay.append(hero);
+              document.body.append(overlay);
+
+              if (document.querySelector('.sc-auth, .sc-header')) {
+                overlay.remove();
+                return;
+              }
+
+              let timeoutId;
+              const observer = new MutationObserver(() => {
+                if (document.querySelector('.sc-auth, .sc-header')) {
+                  overlay.remove();
+                  observer.disconnect();
+                  window.clearTimeout(timeoutId);
+                }
+              });
+              observer.observe(document.documentElement, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['class']
+              });
+
+              timeoutId = window.setTimeout(() => {
+                overlay.remove();
+                observer.disconnect();
+              }, 8000);
+            })();
+            """;
 
     private static final String STATUS = """
             (() => {
